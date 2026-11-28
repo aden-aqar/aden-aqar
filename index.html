@@ -98,7 +98,7 @@
     .container {
       max-width: 980px;
       margin: 16px auto;
-      padding: 0 12px 40px;
+      padding: 0 12px 24px;
     }
 
     .card {
@@ -296,6 +296,41 @@
       font-weight: bold;
       margin-top: 4px;
       min-height: 18px;
+    }
+
+    .listing-admin-contact {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px dashed #d1d5db;
+      font-size: 0.82rem;
+      color: #374151;
+      background: #f9fafb;
+      padding: 7px 9px;
+      border-radius: 8px;
+      line-height: 1.5;
+    }
+
+    .listing-admin-contact a {
+      color: var(--primary);
+      font-weight: bold;
+      text-decoration: none;
+      word-break: break-all;
+    }
+
+    .listing-admin-contact a:hover {
+      text-decoration: underline;
+    }
+
+    .site-footer {
+      background: linear-gradient(135deg, var(--primary-dark), var(--primary));
+      color: #ecfdf5;
+      text-align: center;
+      padding: 16px 14px;
+      margin-top: 24px;
+      border-top: 3px solid var(--accent);
+      font-size: 0.9rem;
+      font-weight: bold;
+      letter-spacing: 0.2px;
     }
 
     input, select, textarea {
@@ -1039,6 +1074,7 @@
     const LISTINGS_STORAGE_KEY = "aden_aqar_listings_v1";
     const ENGAGEMENT_STORAGE_KEY = "aden_aqar_engagement_v1";
     const USER_LIKES_STORAGE_KEY = "aden_aqar_user_likes_v1";
+    const ADMIN_CONTACT_EMAIL = "cojee2829@outlook.com";
 
     const revealedPhonesSession = {};
     const sessionViewedMap = {};
@@ -1117,7 +1153,6 @@
       return clean.split("").map(ch => digitNames[Number(ch)] || ch).join(" ");
     }
 
-    // حساب عدد الأرقام المكتوبة بالحروف العربية في النص
     function countSpokenArabicNumbers(text) {
       const clean = normalizeArabicDigits(String(text || ""))
         .replace(/[أإآ]/g, "ا")
@@ -1140,13 +1175,11 @@
       return matches.length;
     }
 
-    // استخلاص للأدمن فقط: ينقل رقم التلفون والمبلغ إلى خاناتهما، ويحوّل أي رقم أقل من 5 خانات إلى أحرف، ويمسح أي رقم طويل (5 خانات فأكثر)
     function extractForAdminDescription(rawText) {
       const normalized = normalizeArabicDigits(String(rawText || ""));
       let extractedPhone = "";
       let extractedPrice = "";
 
-      // 1) استخلاص رقم المعلن
       const phoneMatches = normalized.match(/\b(?:00967|\+?967|0)?(7[01378]\d{7}|\d{7,12})\b/g) || [];
       for (const candidate of phoneMatches) {
         const digitsOnly = candidate.replace(/\D/g, "");
@@ -1162,7 +1195,6 @@
         }
       }
 
-      // 2) استخلاص المبلغ / السعر
       const lines = normalized.split(/\r?\n/);
       for (const line of lines) {
         const cleanLine = line.trim();
@@ -1180,9 +1212,6 @@
         }
       }
 
-      // 3) إزالة رقم التلفون والمبلغ المستخلصين من نص التفاصيل، ثم معالجة الأرقام المتبقية:
-      // - أقل من 5 خانات -> يحوّل إلى حروف عربية
-      // - 5 خانات فأكثر (رقم طويل) -> يُمسح
       let workingDesc = normalized;
       if (extractedPhone) {
         workingDesc = workingDesc.replace(new RegExp(extractedPhone.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), " ");
@@ -1865,6 +1894,12 @@
           ? `<button type="button" class="btn-danger" onclick="deleteListing('${escapeHtml(item.id)}')">حذف</button>`
           : "";
 
+        const adminContactFooterHtml = `
+          <div class="listing-admin-contact">
+            تواصل مع الإدارة: <a href="mailto:${escapeHtml(ADMIN_CONTACT_EMAIL)}?subject=${encodeURIComponent("استفسار بخصوص المعروض #" + String(serialNum))}">${escapeHtml(ADMIN_CONTACT_EMAIL)}</a>
+          </div>
+        `;
+
         return `
           <article class="listing-card">
             <img class="listing-img" src="${escapeHtml(firstImg)}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${fallbackImg}';" />
@@ -1894,6 +1929,7 @@
                   ${editBtn}
                   ${deleteBtn}
                 </div>
+                ${adminContactFooterHtml}
               </div>
             </div>
           </article>
@@ -1986,7 +2022,6 @@
       const descEl = document.getElementById("itemDesc");
       let desc = descEl ? descEl.value.trim() : "";
 
-      // إذا كان المستخدم أدمن: ينقل رقم التلفون والمبلغ إلى خاناتهما، ويحوّل الأرقام الأقل من خماسية لأحرف، ويمسح الأرقام الطويلة
       if (isAdminLoggedIn && desc && hasAnyDigit(desc)) {
         const extracted = extractForAdminDescription(desc);
         if (!phone && extracted.phone) phone = extracted.phone;
@@ -2012,7 +2047,6 @@
         return;
       }
 
-      // منع كتابة أي أرقام في باقي خانات إنشاء/تعديل العرض ما عدا خانة الرقم (phone) وخانة المبلغ (price) وخانة الصور (images)
       if (hasAnyDigit(title)) {
         if (formMsg) {
           formMsg.style.color = "#c62828";
@@ -2037,7 +2071,6 @@
         return;
       }
 
-      // للزوار: منع كتابة أي رقم بالأحرف إذا كان أكثر من ثلاثة أرقام
       if (!isAdminLoggedIn && countSpokenArabicNumbers(desc) > 3) {
         if (formMsg) {
           formMsg.style.color = "#c62828";
@@ -2166,5 +2199,9 @@
       }
     });
   </script>
+
+  <footer class="site-footer">
+    تصميم الموقع المهندس ابو حمموود772072680
+  </footer>
 </body>
 </html>
