@@ -147,6 +147,17 @@
       font-weight: bold;
     }
 
+    .listing-date-tag {
+      display: inline-block;
+      background: #f3f4f6;
+      color: #374151;
+      border: 1px solid #e5e7eb;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: bold;
+    }
+
     .listing-top-bar {
       display: flex;
       align-items: center;
@@ -318,6 +329,14 @@
     .admin-listings-stats-table th {
       background: #ecfdf5;
       color: #14532d;
+    }
+
+    .admin-add-box {
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
     }
 
     .copy-toast {
@@ -550,17 +569,76 @@
           <button type="button" class="btn-primary" onclick="openModal()">إضافة معروض جديد</button>
         </div>
       </div>
+      <div id="jsonSyncStatusBar" style="margin-top: 8px; font-size: 0.82rem; font-weight: bold; color: #14532d;">
+        جاري مزامنة العروض من ملف listings.json...
+      </div>
     </section>
 
     <section class="card hidden" id="adminPanel">
-      <div class="card-title">لوحة الأدمن (صلاحية الحذف، المشاهدات والإعجابات والقسم، الشريط الإخباري، ورمز GitHub)</div>
+      <div class="card-title">لوحة الأدمن (إضافة وتعديل العروض، الحذف، المشاهدات والإعجابات والقسم، الشريط الإخباري، ورمز GitHub)</div>
 
       <div class="row-flex" style="justify-content: space-between; margin-bottom: 12px;">
         <span style="font-size: 0.88rem; color: #14532d; font-weight: bold;">وضع الأدمن مفعّل</span>
         <div class="row-flex">
+          <button type="button" class="btn-soft" onclick="syncListingsFromGitHubJson(true)">تحديث من listings.json</button>
           <button type="button" class="btn-soft" onclick="resetFilters()">إعادة ضبط البحث</button>
           <button type="button" class="btn-secondary" onclick="lockAdminPanel()">قفل لوحة الأدمن</button>
         </div>
+      </div>
+
+      <!-- قسم إضافة وتعديل العروض مباشرة داخل لوحة الأدمن -->
+      <div class="admin-add-box" id="adminListingFormBox">
+        <div style="font-weight:bold;color:#14532d;margin-bottom:10px;" id="adminFormTitle">إضافة عرض جديد من لوحة الأدمن (ويُحفظ في listings.json)</div>
+        <form id="adminListingForm" onsubmit="handleSaveListing(event, 'admin')">
+          <input type="hidden" id="adminEditListingId" />
+
+          <label for="adminItemTitle">نوع العرض</label>
+          <input type="text" id="adminItemTitle" placeholder="مثال: شقة سكنية أو سيارة صالون (بدون أرقام)" required />
+
+          <label for="adminItemArea">المنطقة / الحي (يُمنع كتابة أي أرقام)</label>
+          <input type="text" id="adminItemArea" placeholder="مثال: كريتر - عدن (بدون أرقام)" required />
+
+          <label for="adminItemType">النوع (إيجار أو بيع أو أخرى)</label>
+          <select id="adminItemType">
+            <option value="بيع">بيع</option>
+            <option value="إيجار">إيجار</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+
+          <label for="adminItemSaleStatus">حالة العرض (متوفر أم غير متوفر)</label>
+          <select id="adminItemSaleStatus">
+            <option value="متوفر">متوفر</option>
+            <option value="غير متوفر">غير متوفر</option>
+          </select>
+
+          <label for="adminItemPrice">المبلغ المعروض به</label>
+          <input type="text" id="adminItemPrice" placeholder="مثال: 950,000 أو 4,500,000" required />
+
+          <label for="adminItemPhone">رقم المعلن (شرط أساسي - لا يظهر للمشاهدين إلا بعد القسم)</label>
+          <input type="tel" id="adminItemPhone" placeholder="مثال: 771234567" required />
+
+          <label for="adminItemImages">صور العقار أو السيارة (كل رابط أو مسار في سطر - يُسمح بالأرقام)</label>
+          <textarea id="adminItemImages" rows="3" placeholder="https://.../photo1.jpg أو images/123.jpg"></textarea>
+
+          <div class="upload-box">
+            <label for="adminItemFileUpload">تحميل عدة صور من الجهاز إلى مستودع aden-aqar:</label>
+            <input type="file" id="adminItemFileUpload" accept="image/*" multiple />
+            <div class="row-flex">
+              <button type="button" class="btn-primary" id="adminStartUploadBtn" onclick="uploadSelectedImagesToGitHub('admin')">تحميل الصور المختارة</button>
+              <button type="button" class="btn-danger" id="adminCancelUploadBtn" onclick="cancelImageUpload()" disabled>إيقاف التحميل</button>
+            </div>
+            <div id="adminUploadMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+          </div>
+
+          <label for="adminItemDesc">تفاصيل إضافية (يُستخلص الرقم والمبلغ تلقائياً عند اللصق وتُمسح الأرقام من التفاصيل)</label>
+          <textarea id="adminItemDesc" rows="3" placeholder="الصق نص المعروض هنا ليتم استخلاص الرقم والمبلغ تلقائياً ومسح الأرقام من التفاصيل..."></textarea>
+
+          <div class="row-flex" style="justify-content: flex-end; margin-top: 8px;">
+            <button type="submit" class="btn-success" id="adminSaveListingBtn">حفظ ونشر العرض (وتحديث listings.json)</button>
+            <button type="button" class="btn-soft" onclick="resetAdminListingForm()">تفريغ الحقول</button>
+          </div>
+          <div id="adminFormMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+        </form>
       </div>
 
       <!-- إحصائيات المشاهدات والإعجابات وعدد مرات القسم في لوحة الأدمن -->
@@ -602,7 +680,7 @@
       <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:14px;">
         <div style="font-weight:bold;color:#14532d;margin-bottom:6px;">صلاحيات إدارة المعروضات للأدمن:</div>
         <p style="font-size:0.88rem;color:#374151;margin-bottom:8px;">
-          بصفتك أدمن يمكنك حذف أي معروض من القائمة أو مسح جميع المعروضات عند الحاجة. التعديل وتبديل حالة التوفر مخصص لمنشئ المعروض فقط.
+          بصفتك أدمن يمكنك إضافة وتعديل وحذف أي معروض من القائمة أو مسح جميع المعروضات وتحديث ملف listings.json على GitHub.
         </p>
         <button type="button" class="btn-danger" onclick="clearAllListingsByAdmin()">حذف جميع المعروضات (أدمن)</button>
       </div>
@@ -617,7 +695,7 @@
 
       <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 12px 0;" />
 
-      <label for="adminGhTokenInput">رمز GitHub Token (للمستودع aden-aqar/aden-aqar)</label>
+      <label for="adminGhTokenInput">رمز GitHub Token (للمستودع aden-aqar/aden-aqar - لرفع الصور وتحديث listings.json)</label>
       <input type="password" id="adminGhTokenInput" placeholder="ألصق رمز GitHub Token هنا (github_pat_... أو ghp_...)" autocomplete="off" />
       <div class="row-flex" style="margin-bottom: 8px;">
         <button type="button" class="btn-success" onclick="saveAdminGhToken()">حفظ التوكن</button>
@@ -646,7 +724,6 @@
         </div>
       </div>
     </section>
-
     <!-- إعلان ناتيف بنر (Adsterra Native Banner) في موقع مناسب قبل المعروضات -->
     <section class="ad-slot-card" aria-label="إعلان">
       <div class="ad-slot-label">إعلان</div>
@@ -693,7 +770,7 @@
   <div class="modal-backdrop" id="listingModal">
     <div class="modal-box">
       <div class="card-title" id="modalTitle">إضافة معروض جديد</div>
-      <form id="listingForm" onsubmit="handleSaveListing(event)">
+      <form id="listingForm" onsubmit="handleSaveListing(event, 'modal')">
         <input type="hidden" id="editListingId" />
 
         <label for="itemTitle">نوع العرض</label>
@@ -728,7 +805,7 @@
           <label for="itemFileUpload">تحميل عدة صور من الجهاز إلى مستودع aden-aqar:</label>
           <input type="file" id="itemFileUpload" accept="image/*" multiple />
           <div class="row-flex">
-            <button type="button" class="btn-primary" id="startUploadBtn" onclick="uploadSelectedImagesToGitHub()">تحميل الصور المختارة</button>
+            <button type="button" class="btn-primary" id="startUploadBtn" onclick="uploadSelectedImagesToGitHub('modal')">تحميل الصور المختارة</button>
             <button type="button" class="btn-danger" id="cancelUploadBtn" onclick="cancelImageUpload()" disabled>إيقاف التحميل</button>
           </div>
           <div id="uploadMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
@@ -773,6 +850,7 @@
     const GH_PROJECT = "aden-aqar";
     const GH_BRANCH = "main";
     const GH_FOLDER = "images";
+    const GH_LISTINGS_FILE = "listings.json";
     const GH_TOKEN_STORAGE = "aden_aqar_gh_token_persistent_v1";
 
     let isUploadCancelled = false;
@@ -936,8 +1014,12 @@
     function setUploadButtonsState(isUploading) {
       const startBtn = document.getElementById("startUploadBtn");
       const cancelBtn = document.getElementById("cancelUploadBtn");
+      const adminStartBtn = document.getElementById("adminStartUploadBtn");
+      const adminCancelBtn = document.getElementById("adminCancelUploadBtn");
       if (startBtn) startBtn.disabled = Boolean(isUploading);
       if (cancelBtn) cancelBtn.disabled = !Boolean(isUploading);
+      if (adminStartBtn) adminStartBtn.disabled = Boolean(isUploading);
+      if (adminCancelBtn) adminCancelBtn.disabled = !Boolean(isUploading);
     }
 
     function cancelImageUpload() {
@@ -952,11 +1034,13 @@
         } catch (_) {}
         activeUploadXhr = null;
       }
-      const msgEl = document.getElementById("uploadMsg");
-      if (msgEl) {
-        msgEl.style.color = "#b91c1c";
-        msgEl.textContent = "تم إيقاف التحميل.";
-      }
+      ["uploadMsg", "adminUploadMsg"].forEach(id => {
+        const msgEl = document.getElementById(id);
+        if (msgEl) {
+          msgEl.style.color = "#b91c1c";
+          msgEl.textContent = "تم إيقاف التحميل.";
+        }
+      });
       setUploadButtonsState(false);
       syncAdminTokenUI(true);
     }
@@ -1033,34 +1117,39 @@
       });
     }
 
-    async function uploadSelectedImagesToGitHub() {
-      const fileEl = document.getElementById("itemFileUpload");
-      const imgsEl = document.getElementById("itemImages");
-      const msgEl = document.getElementById("uploadMsg");
+    async function uploadSelectedImagesToGitHub(source = "modal") {
+      const isAdmin = source === "admin";
+      const fileEl = document.getElementById(isAdmin ? "adminItemFileUpload" : "itemFileUpload");
+      const imgsEl = document.getElementById(isAdmin ? "adminItemImages" : "itemImages");
+      const msgEl = document.getElementById(isAdmin ? "adminUploadMsg" : "uploadMsg");
 
       if (!fileEl || !fileEl.files || !fileEl.files.length) {
-        msgEl.style.color = "#c62828";
-        msgEl.textContent = "اختر صورة أو أكثر أولاً.";
+        if (msgEl) {
+          msgEl.style.color = "#c62828";
+          msgEl.textContent = "اختر صورة أو أكثر أولاً.";
+        }
         return;
       }
 
       const token = getSavedOrTypedToken();
       if (!token) {
-        msgEl.style.color = "#c62828";
-        msgEl.textContent = "أدخل التوكن في لوحة الأدمن واضغط حفظ التوكن أولاً.";
+        if (msgEl) {
+          msgEl.style.color = "#c62828";
+          msgEl.textContent = "أدخل التوكن في لوحة الأدمن واضغط حفظ التوكن أولاً.";
+        }
         return;
       }
 
       isUploadCancelled = false;
       setUploadButtonsState(true);
-      msgEl.style.color = "#0b3c8a";
+      if (msgEl) msgEl.style.color = "#0b3c8a";
 
       const uploadedUrls = [];
       try {
         for (let i = 0; i < fileEl.files.length; i++) {
           if (isUploadCancelled) break;
           const f = fileEl.files[i];
-          msgEl.textContent = `جاري رفع الصورة ${i + 1} من ${fileEl.files.length}...`;
+          if (msgEl) msgEl.textContent = `جاري رفع الصورة ${i + 1} من ${fileEl.files.length}...`;
 
           const fileInfo = await readFileAsBase64Direct(f);
           if (isUploadCancelled) break;
@@ -1096,11 +1185,13 @@
 
         if (!isUploadCancelled) {
           fileEl.value = "";
-          msgEl.style.color = "#1b5e20";
-          msgEl.textContent = `تم رفع ${uploadedUrls.length} صورة بنجاح وإضافة روابطها للعرض.`;
+          if (msgEl) {
+            msgEl.style.color = "#1b5e20";
+            msgEl.textContent = `تم رفع ${uploadedUrls.length} صورة بنجاح وإضافة روابطها للعرض.`;
+          }
         }
       } catch (err) {
-        if (!isUploadCancelled) {
+        if (!isUploadCancelled && msgEl) {
           msgEl.style.color = "#c62828";
           msgEl.textContent = err && err.message ? err.message : "تعذر رفع الصور.";
         }
@@ -1115,7 +1206,6 @@
       }
     }
   </script>
-
   <script>
     const OWNER_ID_STORAGE_KEY = "aden_aqar_owner_key_v1";
     const TICKER_STORAGE_KEY = "aden_aqar_custom_ticker_v1";
@@ -1131,6 +1221,57 @@
     const copyFeedbackMap = {};
     const expandedDetailsMap = {};
     let currentVisibleLimit = LISTINGS_PAGE_SIZE;
+
+    function setJsonSyncStatus(text, isError = false) {
+      const el = document.getElementById("jsonSyncStatusBar");
+      if (!el) return;
+      el.style.color = isError ? "#b91c1c" : "#14532d";
+      el.textContent = text;
+    }
+
+    function formatNowDateTimeArabic() {
+      const now = new Date();
+      let datePart = "";
+      let timePart = "";
+      try {
+        datePart = now.toLocaleDateString("ar-YE", {
+          year: "numeric",
+          month: "2-digit",
+          day: "2-digit"
+        });
+      } catch (_) {
+        datePart = now.toLocaleDateString("ar");
+      }
+      try {
+        timePart = now.toLocaleTimeString("ar-YE", {
+          hour: "2-digit",
+          minute: "2-digit",
+          hour12: true
+        });
+      } catch (_) {
+        timePart = now.toLocaleTimeString("ar");
+      }
+      return `${datePart} - ${timePart}`;
+    }
+
+    function formatListingDateTime(item) {
+      if (item && item.createdAt && String(item.createdAt).trim()) {
+        return String(item.createdAt).trim();
+      }
+      if (item && item.id) {
+        const match = String(item.id).match(/(\d{12,14})/);
+        if (match && match[1]) {
+          const ts = Number(match[1]);
+          if (!Number.isNaN(ts) && ts > 1600000000000) {
+            const d = new Date(ts);
+            try {
+              return `${d.toLocaleDateString("ar-YE", { year: "numeric", month: "2-digit", day: "2-digit" })} - ${d.toLocaleTimeString("ar-YE", { hour: "2-digit", minute: "2-digit", hour12: true })}`;
+            } catch (_) {}
+          }
+        }
+      }
+      return "تاريخ سابق";
+    }
 
     function getOrCreateOwnerKey() {
       try {
@@ -1256,8 +1397,9 @@
       };
     }
 
-    function runAutoExtractFromDesc() {
-      const descEl = document.getElementById("itemDesc");
+    function runAutoExtractFromDesc(source = "modal") {
+      const isAdmin = source === "admin";
+      const descEl = document.getElementById(isAdmin ? "adminItemDesc" : "itemDesc");
       if (!descEl) return;
 
       const currentDesc = descEl.value;
@@ -1266,11 +1408,11 @@
       }
 
       const result = extractFromDescriptionText(currentDesc);
-      const phoneEl = document.getElementById("itemPhone");
-      const priceEl = document.getElementById("itemPrice");
-      const typeEl = document.getElementById("itemType");
-      const titleEl = document.getElementById("itemTitle");
-      const areaEl = document.getElementById("itemArea");
+      const phoneEl = document.getElementById(isAdmin ? "adminItemPhone" : "itemPhone");
+      const priceEl = document.getElementById(isAdmin ? "adminItemPrice" : "itemPrice");
+      const typeEl = document.getElementById(isAdmin ? "adminItemType" : "itemType");
+      const titleEl = document.getElementById(isAdmin ? "adminItemTitle" : "itemTitle");
+      const areaEl = document.getElementById(isAdmin ? "adminItemArea" : "itemArea");
 
       if (phoneEl && result.phone && !phoneEl.value.trim()) {
         phoneEl.value = result.phone;
@@ -1291,7 +1433,7 @@
       descEl.value = result.cleanedDesc;
     }
 
-    function ensureSerialNumbers(list) {
+    function ensureSerialNumbers(list, persist = true) {
       if (!Array.isArray(list)) return [];
       let maxSerial = 0;
       list.forEach(item => {
@@ -1306,10 +1448,14 @@
           list[i].serialNumber = maxSerial;
           changed = true;
         }
+        if (!list[i].createdAt) {
+          list[i].createdAt = formatListingDateTime(list[i]);
+          changed = true;
+        }
       }
 
-      if (changed) {
-        saveListings(list);
+      if (changed && persist) {
+        saveListingsToLocalOnly(list);
       }
       return list;
     }
@@ -1355,7 +1501,6 @@
       } catch (_) {}
     }
 
-    // عداد إحصائيات القسم (مرات فتح نافذة القسم + مرات القسم المؤكدة لكل إعلان وإجمالي)
     function loadOathStats() {
       try {
         const raw = localStorage.getItem(OATH_STATS_STORAGE_KEY);
@@ -1734,6 +1879,7 @@
         saleStatus: "متوفر",
         price: "45,000,000",
         phone: "770000001",
+        createdAt: "معروض أساسي",
         images: ["images/sample-flat.jpg"],
         desc: "تشطيب جيد وقريبة من الخدمات والشارع العام وتتوفر فيها كافة المرافق الأساسية للسكن."
       },
@@ -1747,30 +1893,140 @@
         saleStatus: "متوفر",
         price: "350,000",
         phone: "770000002",
+        createdAt: "معروض أساسي",
         images: ["images/sample-rent.jpg"],
         desc: "مناسبة للعائلات وتتوفر فيها خدمات المياه والكهرباء والتهوية الممتازة."
       }
     ];
 
+    function saveListingsToLocalOnly(list) {
+      try {
+        localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(list));
+      } catch (_) {}
+    }
+
     function loadListings() {
       try {
         const raw = localStorage.getItem(LISTINGS_STORAGE_KEY);
         if (!raw) {
-          localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_LISTINGS));
+          saveListingsToLocalOnly(DEFAULT_LISTINGS);
           return DEFAULT_LISTINGS.slice();
         }
         const parsed = JSON.parse(raw);
         const validList = Array.isArray(parsed) ? parsed : DEFAULT_LISTINGS.slice();
-        return ensureSerialNumbers(validList);
+        return ensureSerialNumbers(validList, true);
       } catch (_) {
         return DEFAULT_LISTINGS.slice();
       }
     }
 
-    function saveListings(list) {
+    function encodeUtf8Base64(str) {
+      const bytes = new TextEncoder().encode(str);
+      let bin = "";
+      for (let i = 0; i < bytes.length; i++) {
+        bin += String.fromCharCode(bytes[i]);
+      }
+      return btoa(bin);
+    }
+
+    async function fetchListingsJsonSha(token) {
+      const url = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_LISTINGS_FILE}?ref=${encodeURIComponent(GH_BRANCH)}`;
+      const headers = { "Accept": "application/vnd.github+json" };
+      if (token) headers["Authorization"] = `Bearer ${token}`;
+
+      const resp = await fetch(url, { headers });
+      if (resp.status === 404) return null;
+      if (!resp.ok) {
+        const errData = await resp.json().catch(() => ({}));
+        throw new Error(errData.message || `فشل قراءة ملف ${GH_LISTINGS_FILE} (${resp.status})`);
+      }
+      const data = await resp.json();
+      return data && data.sha ? data.sha : null;
+    }
+
+    async function pushListingsToGitHubJson(list, commitMessage = "Update listings.json") {
+      const token = getSavedOrTypedToken();
+      if (!token) {
+        setJsonSyncStatus("تم الحفظ محلياً في المتصفح (أدخل التوكن في لوحة الأدمن لتحديث listings.json على GitHub).", true);
+        return { synced: false, reason: "no_token" };
+      }
+
+      setJsonSyncStatus("جاري تحديث ملف listings.json على GitHub...");
       try {
-        localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(list));
-      } catch (_) {}
+        const sha = await fetchListingsJsonSha(token);
+        const contentB64 = encodeUtf8Base64(JSON.stringify(list, null, 2));
+        const endpoint = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_LISTINGS_FILE}`;
+        const payload = {
+          message: commitMessage,
+          content: contentB64,
+          branch: GH_BRANCH
+        };
+        if (sha) payload.sha = sha;
+
+        let res = await xhrPutGitHubFile(endpoint, token, "Bearer", payload);
+        if (!res.ok && res.status === 401) {
+          res = await xhrPutGitHubFile(endpoint, token, "token", payload);
+        }
+
+        if (!res.ok) {
+          const ghMsg = res.data && res.data.message ? res.data.message : res.rawText;
+          throw new Error(ghMsg || `خطأ (${res.status}) أثناء تحديث listings.json`);
+        }
+
+        setJsonSyncStatus(`تم حفظ ومزامنة ${list.length} معروض مع ملف listings.json بنجاح.`);
+        return { synced: true };
+      } catch (err) {
+        setJsonSyncStatus(`تم الحفظ محلياً، وتعذر تحديث listings.json: ${err.message || err}`, true);
+        return { synced: false, reason: err.message || "error" };
+      }
+    }
+
+    async function syncListingsFromGitHubJson(showFeedback = false) {
+      if (showFeedback) setJsonSyncStatus("جاري جلب المعروضات من ملف listings.json...");
+      try {
+        const url = `./${GH_LISTINGS_FILE}?t=${Date.now()}`;
+        const resp = await fetch(url, { cache: "no-store" });
+        if (!resp.ok) {
+          if (showFeedback) {
+            setJsonSyncStatus("تعذر العثور على listings.json حالياً، يتم عرض البيانات المحفوظة.", true);
+          }
+          return;
+        }
+        const remoteData = await resp.json();
+        if (!Array.isArray(remoteData)) {
+          if (showFeedback) setJsonSyncStatus("ملف listings.json لا يحتوي على قائمة صالحة.", true);
+          return;
+        }
+
+        const localList = loadListings();
+        const myKey = getOrCreateOwnerKey();
+
+        // الاحتفاظ بعروض المستخدم المحلية غير الموجودة في ملف json بعد، ودمج عروض json
+        const remoteIds = new Set(remoteData.map(x => String(x.id)));
+        const pendingLocalOnly = localList.filter(x =>
+          x &&
+          x.id &&
+          !remoteIds.has(String(x.id)) &&
+          String(x.ownerKey || "") === String(myKey) &&
+          !String(x.id).startsWith("sample-")
+        );
+
+        const merged = ensureSerialNumbers(pendingLocalOnly.concat(remoteData), false);
+        saveListingsToLocalOnly(merged);
+        renderListings();
+        if (isAdminLoggedIn) renderAdminStats();
+        setJsonSyncStatus(`متزامن مع listings.json (${remoteData.length} معروض في الملف).`);
+      } catch (_) {
+        if (showFeedback) {
+          setJsonSyncStatus("يتم عرض المعروضات المحفوظة محلياً.", true);
+        }
+      }
+    }
+
+    async function saveListings(list, commitMessage = "Update listings.json") {
+      const normalized = ensureSerialNumbers(Array.isArray(list) ? list : [], false);
+      saveListingsToLocalOnly(normalized);
+      return await pushListingsToGitHubJson(normalized, commitMessage);
     }
 
     function escapeHtml(str) {
@@ -1853,17 +2109,17 @@
       renderListings();
     }
 
-    function toggleSaleStatusQuick(id) {
+    async function toggleSaleStatusQuick(id) {
       const list = loadListings();
       const idx = list.findIndex(x => String(x.id) === String(id));
       if (idx === -1) return;
-      if (!isListingOwner(list[idx])) {
-        alert("تغيير حالة العرض متاح لمنشئ المعروض فقط.");
+      if (!isListingOwner(list[idx]) && !isAdminLoggedIn) {
+        alert("تغيير حالة العرض متاح لمنشئ المعروض أو للأدمن.");
         return;
       }
       const currentlyAvailable = isItemAvailable(list[idx]);
       list[idx].saleStatus = currentlyAvailable ? "غير متوفر" : "متوفر";
-      saveListings(list);
+      await saveListings(list, `Update availability for listing #${list[idx].serialNumber || id}`);
       renderListings();
     }
 
@@ -1879,7 +2135,8 @@
         const matchType = !t || item.type === t;
         const serialStr = String(item.serialNumber || "");
         const statusText = isItemAvailable(item) ? "متوفر" : "غير متوفر";
-        const hay = `${serialStr} #${serialStr} ${item.title || ""} ${item.area || ""} ${item.desc || ""} ${item.type || ""} ${statusText}`.toLowerCase();
+        const dateStr = formatListingDateTime(item);
+        const hay = `${serialStr} #${serialStr} ${item.title || ""} ${item.area || ""} ${item.desc || ""} ${item.type || ""} ${statusText} ${dateStr}`.toLowerCase();
         const matchQuery = !q || hay.includes(q);
         return matchType && matchQuery;
       });
@@ -1907,8 +2164,9 @@
         const statusClass = available ? "status-available" : "status-sold";
         const statusLabel = available ? "متوفر" : "غير متوفر";
         const serialNum = item.serialNumber || "-";
+        const itemDateTime = formatListingDateTime(item);
 
-        const canEdit = isListingOwner(item);
+        const canEdit = isListingOwner(item) || isAdminLoggedIn;
         const canDelete = isAdminLoggedIn || isListingOwner(item);
         const isPhoneRevealed = Boolean(revealedPhonesSession[String(item.id)]);
         const isLiked = Boolean(userLikes[String(item.id)]);
@@ -1927,6 +2185,7 @@
         const moreDetailsHtml = `
           ${isExpanded ? `<div style="font-size:0.83rem;color:#374151;background:#f9fafb;padding:8px;border-radius:8px;border:1px solid #e5e7eb;margin-bottom:6px;">
             <div><strong>الرقم التسلسلي:</strong> #${escapeHtml(String(serialNum))}</div>
+            <div><strong>الوقت والتاريخ:</strong> ${escapeHtml(itemDateTime)}</div>
             <div><strong>نوع العرض:</strong> ${escapeHtml(item.title)}</div>
             <div><strong>المنطقة:</strong> ${escapeHtml(item.area)}</div>
             <div><strong>التصنيف:</strong> ${escapeHtml(item.type)}</div>
@@ -1987,6 +2246,7 @@
                   <div class="row-flex" style="gap:6px;">
                     <span class="serial-badge">رقم المعروض: #${escapeHtml(String(serialNum))}</span>
                     <span class="status-badge ${statusClass}">${available ? "✅" : "⛔"} ${statusLabel}</span>
+                    <span class="listing-date-tag">🕒 ${escapeHtml(itemDateTime)}</span>
                   </div>
                   ${ownerIconBtn}
                 </div>
@@ -2027,7 +2287,52 @@
       renderListings();
     }
 
+    function resetAdminListingForm() {
+      const titleEl = document.getElementById("adminFormTitle");
+      const msgEl = document.getElementById("adminFormMsg");
+      const upMsgEl = document.getElementById("adminUploadMsg");
+      if (titleEl) titleEl.textContent = "إضافة عرض جديد من لوحة الأدمن (ويُحفظ في listings.json)";
+      if (msgEl) msgEl.textContent = "";
+      if (upMsgEl) upMsgEl.textContent = "";
+      document.getElementById("adminEditListingId").value = "";
+      document.getElementById("adminItemTitle").value = "";
+      document.getElementById("adminItemArea").value = "";
+      document.getElementById("adminItemType").value = "بيع";
+      document.getElementById("adminItemSaleStatus").value = "متوفر";
+      document.getElementById("adminItemPrice").value = "";
+      document.getElementById("adminItemPhone").value = "";
+      document.getElementById("adminItemImages").value = "";
+      document.getElementById("adminItemDesc").value = "";
+      document.getElementById("adminItemFileUpload").value = "";
+    }
+
     function openModal(editId = "") {
+      const found = editId ? loadListings().find(x => String(x.id) === String(editId)) : null;
+      if (editId && !found) return;
+      if (editId && !isListingOwner(found) && !isAdminLoggedIn) {
+        alert("عذراً، تعديل هذا المعروض متاح فقط لمن قام بإنشائه أو للأدمن.");
+        return;
+      }
+
+      // إذا كان الأدمن مسجلاً دخوله ولوحة الأدمن مفتوحة عند التعديل، نعبئ نموذج الأدمن مباشرة أيضاً
+      if (editId && isAdminLoggedIn) {
+        const panel = document.getElementById("adminPanel");
+        if (panel && !panel.classList.contains("hidden")) {
+          document.getElementById("adminFormTitle").textContent = "تعديل المعروض من لوحة الأدمن";
+          document.getElementById("adminEditListingId").value = found.id;
+          document.getElementById("adminItemTitle").value = found.title || "";
+          document.getElementById("adminItemArea").value = found.area || "";
+          document.getElementById("adminItemType").value = found.type || "بيع";
+          document.getElementById("adminItemSaleStatus").value = isItemAvailable(found) ? "متوفر" : "غير متوفر";
+          document.getElementById("adminItemPrice").value = found.price || "";
+          document.getElementById("adminItemPhone").value = found.phone || "";
+          document.getElementById("adminItemImages").value = Array.isArray(found.images) ? found.images.join("\n") : "";
+          document.getElementById("adminItemDesc").value = found.desc || "";
+          document.getElementById("adminListingFormBox").scrollIntoView({ behavior: "smooth", block: "start" });
+          return;
+        }
+      }
+
       const modal = document.getElementById("listingModal");
       const titleEl = document.getElementById("modalTitle");
       const formMsg = document.getElementById("formMsg");
@@ -2046,13 +2351,7 @@
       document.getElementById("itemDesc").value = "";
       document.getElementById("itemFileUpload").value = "";
 
-      if (editId) {
-        const found = loadListings().find(x => String(x.id) === String(editId));
-        if (!found) return;
-        if (!isListingOwner(found)) {
-          alert("عذراً، تعديل هذا المعروض متاح فقط لمن قام بإنشائه.");
-          return;
-        }
+      if (editId && found) {
         if (titleEl) titleEl.textContent = "تعديل المعروض";
         document.getElementById("editListingId").value = found.id;
         document.getElementById("itemTitle").value = found.title || "";
@@ -2075,17 +2374,27 @@
       if (modal) modal.style.display = "none";
     }
 
-    function handleSaveListing(event) {
+    async function handleSaveListing(event, source = "modal") {
       event.preventDefault();
-      const formMsg = document.getElementById("formMsg");
-      const editId = document.getElementById("editListingId").value.trim();
-      let title = document.getElementById("itemTitle").value.trim();
-      let area = document.getElementById("itemArea").value.trim();
-      const type = document.getElementById("itemType").value.trim() || "بيع";
-      const saleStatus = document.getElementById("itemSaleStatus").value === "غير متوفر" ? "غير متوفر" : "متوفر";
-      let price = document.getElementById("itemPrice").value.trim();
-      let phone = document.getElementById("itemPhone").value.trim();
-      const descEl = document.getElementById("itemDesc");
+      const isAdmin = source === "admin";
+      const formMsg = document.getElementById(isAdmin ? "adminFormMsg" : "formMsg");
+      const editIdEl = document.getElementById(isAdmin ? "adminEditListingId" : "editListingId");
+      const titleEl = document.getElementById(isAdmin ? "adminItemTitle" : "itemTitle");
+      const areaEl = document.getElementById(isAdmin ? "adminItemArea" : "itemArea");
+      const typeEl = document.getElementById(isAdmin ? "adminItemType" : "itemType");
+      const statusEl = document.getElementById(isAdmin ? "adminItemSaleStatus" : "itemSaleStatus");
+      const priceEl = document.getElementById(isAdmin ? "adminItemPrice" : "itemPrice");
+      const phoneEl = document.getElementById(isAdmin ? "adminItemPhone" : "itemPhone");
+      const imagesEl = document.getElementById(isAdmin ? "adminItemImages" : "itemImages");
+      const descEl = document.getElementById(isAdmin ? "adminItemDesc" : "itemDesc");
+
+      const editId = editIdEl ? editIdEl.value.trim() : "";
+      let title = titleEl ? titleEl.value.trim() : "";
+      let area = areaEl ? areaEl.value.trim() : "";
+      const type = typeEl ? typeEl.value.trim() || "بيع" : "بيع";
+      const saleStatus = statusEl && statusEl.value === "غير متوفر" ? "غير متوفر" : "متوفر";
+      let price = priceEl ? priceEl.value.trim() : "";
+      let phone = phoneEl ? phoneEl.value.trim() : "";
       let desc = descEl ? descEl.value.trim() : "";
 
       if (desc && hasAnyDigit(desc)) {
@@ -2096,17 +2405,13 @@
         if (!area && extracted.area) area = stripAllDigits(extracted.area);
         desc = extracted.cleanedDesc;
         if (descEl) descEl.value = desc;
-        const phoneEl = document.getElementById("itemPhone");
-        const priceEl = document.getElementById("itemPrice");
-        const titleEl = document.getElementById("itemTitle");
-        const areaEl = document.getElementById("itemArea");
         if (phoneEl && phone) phoneEl.value = phone;
         if (priceEl && price) priceEl.value = price;
         if (titleEl && title) titleEl.value = title;
         if (areaEl && area) areaEl.value = area;
       }
 
-      const imagesRaw = document.getElementById("itemImages").value.trim();
+      const imagesRaw = imagesEl ? imagesEl.value.trim() : "";
       const images = imagesRaw
         ? imagesRaw.split(/\n+/).map(s => s.trim()).filter(Boolean)
         : [];
@@ -2143,13 +2448,15 @@
         return;
       }
 
-      const list = ensureSerialNumbers(loadListings());
+      const list = ensureSerialNumbers(loadListings(), false);
       const myOwnerKey = getOrCreateOwnerKey();
+      const nowFormatted = formatNowDateTimeArabic();
+      let commitMsg = "Add listing to listings.json";
 
       if (editId) {
         const idx = list.findIndex(x => String(x.id) === String(editId));
         if (idx !== -1) {
-          if (!isListingOwner(list[idx])) {
+          if (!isListingOwner(list[idx]) && !isAdminLoggedIn) {
             if (formMsg) {
               formMsg.style.color = "#c62828";
               formMsg.textContent = "لا تملك صلاحية تعديل هذا المعروض.";
@@ -2157,9 +2464,11 @@
             return;
           }
           const preservedSerial = list[idx].serialNumber || getNextSerialNumber(list);
+          const preservedDate = list[idx].createdAt || nowFormatted;
           list[idx] = {
             ...list[idx],
             serialNumber: preservedSerial,
+            createdAt: preservedDate,
             title,
             area,
             type,
@@ -2169,6 +2478,7 @@
             images,
             desc
           };
+          commitMsg = `Update listing #${preservedSerial} in listings.json`;
         }
       } else {
         const nextSerial = getNextSerialNumber(list);
@@ -2176,6 +2486,7 @@
           id: `item-${Date.now()}`,
           serialNumber: nextSerial,
           ownerKey: myOwnerKey,
+          createdAt: nowFormatted,
           title,
           area,
           type,
@@ -2185,18 +2496,27 @@
           images,
           desc
         });
+        commitMsg = `Add listing #${nextSerial} to listings.json`;
       }
 
-      saveListings(list);
+      const syncResult = await saveListings(list, commitMsg);
       renderListings();
+
       if (formMsg) {
         formMsg.style.color = "#1b5e20";
-        formMsg.textContent = "تم حفظ ونشر المعروض بنجاح.";
+        formMsg.textContent = syncResult.synced
+          ? "تم حفظ المعروض وتحديث ملف listings.json على GitHub بنجاح."
+          : "تم حفظ المعروض محلياً (أدخل التوكن في لوحة الأدمن لتحديث listings.json تلقائياً).";
       }
-      setTimeout(() => closeModal(), 450);
+
+      if (isAdmin) {
+        if (!editId) resetAdminListingForm();
+      } else {
+        setTimeout(() => closeModal(), 500);
+      }
     }
 
-    function deleteListing(id) {
+    async function deleteListing(id) {
       const list = loadListings();
       const target = list.find(x => String(x.id) === String(id));
       if (!target) return;
@@ -2205,16 +2525,16 @@
         return;
       }
       const updated = list.filter(x => String(x.id) !== String(id));
-      saveListings(updated);
+      await saveListings(updated, `Delete listing #${target.serialNumber || id} from listings.json`);
       renderListings();
     }
 
-    function clearAllListingsByAdmin() {
+    async function clearAllListingsByAdmin() {
       if (!isAdminLoggedIn) {
         alert("افتح لوحة الأدمن بالشفرة أولاً لتفعيل صلاحية الحذف.");
         return;
       }
-      saveListings([]);
+      await saveListings([], "Clear all listings from listings.json");
       currentVisibleLimit = LISTINGS_PAGE_SIZE;
       renderListings();
     }
@@ -2230,16 +2550,21 @@
       setInterval(updateClockAndDates, 1000);
       renderAdminStats();
       renderListings();
+      syncListingsFromGitHubJson(false);
 
-      const descInputEl = document.getElementById("itemDesc");
-      if (descInputEl) {
-        descInputEl.addEventListener("paste", () => {
-          setTimeout(() => runAutoExtractFromDesc(), 10);
+      const modalDescEl = document.getElementById("itemDesc");
+      if (modalDescEl) {
+        modalDescEl.addEventListener("paste", () => setTimeout(() => runAutoExtractFromDesc("modal"), 10));
+        modalDescEl.addEventListener("input", () => {
+          if (hasAnyDigit(modalDescEl.value)) runAutoExtractFromDesc("modal");
         });
-        descInputEl.addEventListener("input", () => {
-          if (hasAnyDigit(descInputEl.value)) {
-            runAutoExtractFromDesc();
-          }
+      }
+
+      const adminDescEl = document.getElementById("adminItemDesc");
+      if (adminDescEl) {
+        adminDescEl.addEventListener("paste", () => setTimeout(() => runAutoExtractFromDesc("admin"), 10));
+        adminDescEl.addEventListener("input", () => {
+          if (hasAnyDigit(adminDescEl.value)) runAutoExtractFromDesc("admin");
         });
       }
     });
