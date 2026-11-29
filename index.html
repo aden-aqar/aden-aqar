@@ -275,7 +275,7 @@
 
     .admin-stats-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
       gap: 10px;
       margin-bottom: 12px;
     }
@@ -466,6 +466,32 @@
       margin-bottom: 8px;
     }
 
+    .ad-slot-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 16px;
+      text-align: center;
+      overflow: hidden;
+    }
+
+    .ad-slot-label {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .banner-300x250-wrap {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 250px;
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px solid #e5e7eb;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -527,21 +553,19 @@
     </section>
 
     <section class="card hidden" id="adminPanel">
-      <div class="card-title">لوحة الأدمن (صلاحية الحذف، المشاهدات والإعجابات، الشريط الإخباري، ورمز GitHub)</div>
+      <div class="card-title">لوحة الأدمن (صلاحية الحذف، المشاهدات والإعجابات والقسم، الشريط الإخباري، ورمز GitHub)</div>
 
       <div class="row-flex" style="justify-content: space-between; margin-bottom: 12px;">
         <span style="font-size: 0.88rem; color: #14532d; font-weight: bold;">وضع الأدمن مفعّل</span>
         <div class="row-flex">
-          <button type="button" class="btn-success" onclick="publishListingsToGitHub(true)">نشر المعروضات للجميع الآن</button>
           <button type="button" class="btn-soft" onclick="resetFilters()">إعادة ضبط البحث</button>
           <button type="button" class="btn-secondary" onclick="lockAdminPanel()">قفل لوحة الأدمن</button>
         </div>
       </div>
-      <div id="githubSyncStatus" style="font-size: 0.85rem; font-weight: bold; color: #14532d; margin-bottom: 12px;"></div>
 
-      <!-- إحصائيات المشاهدات والإعجابات في لوحة الأدمن -->
+      <!-- إحصائيات المشاهدات والإعجابات وعدد مرات القسم في لوحة الأدمن -->
       <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:14px;">
-        <div style="font-weight:bold;color:#14532d;margin-bottom:8px;">إحصائيات مشاهدات المعروضات والإعجابات (أدمن):</div>
+        <div style="font-weight:bold;color:#14532d;margin-bottom:8px;">إحصائيات مشاهدات المعروضات والإعجابات وعدد مرات القسم (أدمن):</div>
         <div class="admin-stats-grid">
           <div class="admin-stat-box">
             <div class="admin-stat-num" id="adminTotalViewsCount">0</div>
@@ -551,6 +575,14 @@
             <div class="admin-stat-num" id="adminTotalLikesCount">0</div>
             <div class="admin-stat-label">إجمالي الإعجابات</div>
           </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-num" id="adminTotalOathsCount">0</div>
+            <div class="admin-stat-label">عدد مرات القسم (المؤكدة)</div>
+          </div>
+          <div class="admin-stat-box">
+            <div class="admin-stat-num" id="adminOathOpensCount">0</div>
+            <div class="admin-stat-label">مرات فتح نافذة القسم</div>
+          </div>
         </div>
         <div style="overflow-x:auto;">
           <table class="admin-listings-stats-table">
@@ -559,6 +591,7 @@
                 <th>الرقم التسلسلي / المعروض</th>
                 <th>المشاهدات</th>
                 <th>الإعجابات</th>
+                <th>مرات القسم</th>
               </tr>
             </thead>
             <tbody id="adminStatsTableBody"></tbody>
@@ -569,7 +602,7 @@
       <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:14px;">
         <div style="font-weight:bold;color:#14532d;margin-bottom:6px;">صلاحيات إدارة المعروضات للأدمن:</div>
         <p style="font-size:0.88rem;color:#374151;margin-bottom:8px;">
-          بصفتك أدمن يمكنك حذف أي معروض من القائمة أو مسح جميع المعروضات عند الحاجة، ويتم رفع التحديث إلى listings.json عند توفر التوكن. التعديل وتبديل حالة التوفر مخصص لمنشئ المعروض فقط.
+          بصفتك أدمن يمكنك حذف أي معروض من القائمة أو مسح جميع المعروضات عند الحاجة. التعديل وتبديل حالة التوفر مخصص لمنشئ المعروض فقط.
         </p>
         <button type="button" class="btn-danger" onclick="clearAllListingsByAdmin()">حذف جميع المعروضات (أدمن)</button>
       </div>
@@ -614,10 +647,31 @@
       </div>
     </section>
 
+    <!-- إعلان ناتيف بنر (Adsterra Native Banner) في موقع مناسب قبل المعروضات -->
+    <section class="ad-slot-card" aria-label="إعلان">
+      <div class="ad-slot-label">إعلان</div>
+      <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/da0578ab4321de88e90ed354491c9850"></script>
+      <div id="container-da0578ab4321de88e90ed354491c9850"></div>
+    </section>
+
     <section class="card">
       <div class="card-title">المعروضات المتاحة</div>
       <div class="listings-grid" id="listingsContainer"></div>
       <div class="pagination-bar" id="listingsPaginationBar"></div>
+
+      <!-- بنر إعلاني 300x250 أسفل المعروضات -->
+      <div class="banner-300x250-wrap" aria-label="إعلان بنر">
+        <script>
+          atOptions = {
+            'key' : '9bd62d4ebb5014f88bb8978914f3d708',
+            'format' : 'iframe',
+            'height' : 250,
+            'width' : 300,
+            'params' : {}
+          };
+        </script>
+        <script data-cfasync="false" src="https://bicea.org/22/9bd62d4ebb5014f88bb8978914f3d708"></script>
+      </div>
     </section>
   </main>
 
@@ -699,7 +753,7 @@
       <input type="hidden" id="oathTargetListingId" />
       <div class="oath-box">
         <div class="oath-statement">
-          اقسم بالله اني سادفع 1٪ كدلاله للموقع ع رقم الحساب22846 في بنك عدن الاول
+          اقسم بالله انه اذا تمت البيعه ان ادفع حق الموقع 10الف اذا كان مبلغ البيعه اقل من مليون و5الف على كل مليون اذا كان اكبر من مليون
         </div>
         <label for="oathConfirmationInput">اكتب في المربع أدناه: أقسم بالله</label>
         <input type="text" id="oathConfirmationInput" placeholder="اكتب هنا: أقسم بالله" autocomplete="off" />
@@ -711,6 +765,7 @@
       <div id="oathMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
     </div>
   </div>
+
   <script>
     // إعدادات المستودع والصفحة الخاصة بـ aden-aqar
     const ADMIN_PASSCODE = "9270268911";
@@ -718,7 +773,6 @@
     const GH_PROJECT = "aden-aqar";
     const GH_BRANCH = "main";
     const GH_FOLDER = "images";
-    const GH_LISTINGS_FILE = "listings.json";
     const GH_TOKEN_STORAGE = "aden_aqar_gh_token_persistent_v1";
 
     let isUploadCancelled = false;
@@ -812,131 +866,6 @@
       const inputEl = document.getElementById("adminGhTokenInput");
       if (!inputEl) return;
       inputEl.type = inputEl.type === "password" ? "text" : "password";
-    }
-
-    function setSyncStatusMessage(msg, isError = false) {
-      const el = document.getElementById("githubSyncStatus");
-      if (!el) return;
-      el.style.color = isError ? "#b91c1c" : "#14532d";
-      el.textContent = msg;
-    }
-
-    function encodeUtf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(String(str || ""));
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
-      }
-      return btoa(binary);
-    }
-
-    function decodeBase64ToUtf8(b64) {
-      const cleanB64 = String(b64 || "").replace(/\s+/g, "");
-      const binary = atob(cleanB64);
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
-      }
-      return new TextDecoder().decode(bytes);
-    }
-
-    async function fetchRemoteListingsJson() {
-      const publicUrl = `https://raw.githubusercontent.com/${GH_ACCOUNT}/${GH_PROJECT}/${GH_BRANCH}/${GH_LISTINGS_FILE}?t=${Date.now()}`;
-      try {
-        const res = await fetch(publicUrl, { cache: "no-store" });
-        if (res.ok) {
-          const data = await res.json();
-          if (Array.isArray(data)) {
-            return data;
-          }
-        }
-      } catch (_) {}
-
-      const token = getSavedOrTypedToken();
-      if (token) {
-        try {
-          const apiUrl = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_LISTINGS_FILE}?ref=${encodeURIComponent(GH_BRANCH)}&_=${Date.now()}`;
-          const res = await fetch(apiUrl, {
-            headers: {
-              "Authorization": `Bearer ${token}`,
-              "Accept": "application/vnd.github+json"
-            },
-            cache: "no-store"
-          });
-          if (res.ok) {
-            const info = await res.json();
-            if (info && info.content) {
-              const decoded = decodeBase64ToUtf8(info.content);
-              const parsed = JSON.parse(decoded);
-              if (Array.isArray(parsed)) {
-                return parsed;
-              }
-            }
-          }
-        } catch (_) {}
-      }
-
-      return null;
-    }
-
-    async function getCurrentFileShaOnGitHub(token) {
-      const apiUrl = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_LISTINGS_FILE}?ref=${encodeURIComponent(GH_BRANCH)}&_=${Date.now()}`;
-      const res = await fetch(apiUrl, {
-        headers: {
-          "Authorization": `Bearer ${token}`,
-          "Accept": "application/vnd.github+json"
-        },
-        cache: "no-store"
-      });
-      if (res.status === 404) return null;
-      if (!res.ok) {
-        const txt = await res.text().catch(() => "");
-        throw new Error(`تعذر قراءة حالة ملف ${GH_LISTINGS_FILE} (${res.status}): ${txt}`);
-      }
-      const data = await res.json();
-      return data && data.sha ? data.sha : null;
-    }
-
-    async function publishListingsToGitHub(showAlertOnMissingToken = false) {
-      const token = getSavedOrTypedToken();
-      if (!token) {
-        setSyncStatusMessage("لم يتم النشر العام: أدخل رمز GitHub Token واحفظه في لوحة الأدمن أولاً.", true);
-        if (showAlertOnMissingToken) {
-          alert("يرجى إدخال وحفظ رمز GitHub Token في لوحة الأدمن لنشر المعروضات للجميع.");
-        }
-        return false;
-      }
-
-      setSyncStatusMessage("جاري نشر وتحديث المعروضات للجميع في listings.json...", false);
-      try {
-        const currentList = typeof loadListings === "function" ? loadListings() : [];
-        const jsonContent = JSON.stringify(currentList, null, 2);
-        const base64Content = encodeUtf8ToBase64(jsonContent);
-        const sha = await getCurrentFileShaOnGitHub(token);
-        const putUrl = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_LISTINGS_FILE}`;
-        const payload = {
-          message: `Update ${GH_LISTINGS_FILE} from Aden Aqarat`,
-          content: base64Content,
-          branch: GH_BRANCH
-        };
-        if (sha) payload.sha = sha;
-
-        let res = await xhrPutGitHubFile(putUrl, token, "Bearer", payload);
-        if (!res.ok && res.status === 401) {
-          res = await xhrPutGitHubFile(putUrl, token, "token", payload);
-        }
-
-        if (!res.ok) {
-          const ghMsg = res.data && res.data.message ? res.data.message : res.rawText;
-          throw new Error(`فشل تحديث ${GH_LISTINGS_FILE} (${res.status}): ${ghMsg || "تحقق من صلاحيات التوكن"}`);
-        }
-
-        setSyncStatusMessage(`تم نشر ${currentList.length} معروض للجميع بنجاح في listings.json.`, false);
-        return true;
-      } catch (err) {
-        setSyncStatusMessage(err && err.message ? err.message : "تعذر النشر إلى GitHub.", true);
-        return false;
-      }
     }
 
     function openAdminCodeModal() {
@@ -1186,6 +1115,7 @@
       }
     }
   </script>
+
   <script>
     const OWNER_ID_STORAGE_KEY = "aden_aqar_owner_key_v1";
     const TICKER_STORAGE_KEY = "aden_aqar_custom_ticker_v1";
@@ -1193,6 +1123,7 @@
     const LISTINGS_STORAGE_KEY = "aden_aqar_listings_v1";
     const ENGAGEMENT_STORAGE_KEY = "aden_aqar_engagement_v1";
     const USER_LIKES_STORAGE_KEY = "aden_aqar_user_likes_v1";
+    const OATH_STATS_STORAGE_KEY = "aden_aqar_oath_stats_v1";
     const LISTINGS_PAGE_SIZE = 10;
 
     const revealedPhonesSession = {};
@@ -1237,7 +1168,6 @@
         .trim();
     }
 
-    // استخلاص الرقم، المبلغ، النوع، نوع العرض، والمنطقة من نص التفاصيل ومسح الأرقام المستخلصة وأي أرقام أخرى من التفاصيل
     function extractFromDescriptionText(rawText) {
       const normalized = normalizeArabicDigits(String(rawText || ""));
       let extractedPhone = "";
@@ -1246,7 +1176,6 @@
       let extractedTitle = "";
       let extractedArea = "";
 
-      // 1) استخلاص رقم المعلن (مثل 777523139 أو أي رقم هاتف من 7 إلى 12 خانة)
       const phoneMatches = normalized.match(/\b(?:00967|\+?967|0)?(7[01378]\d{7}|\d{7,12})\b/g) || [];
       for (const candidate of phoneMatches) {
         const digitsOnly = candidate.replace(/\D/g, "");
@@ -1262,7 +1191,6 @@
         }
       }
 
-      // 2) استخلاص المبلغ / السعر المرتبط بكلمات السعر أو العملة أو الألف/المليون
       const lines = normalized.split(/\r?\n/);
       for (const line of lines) {
         const cleanLine = line.trim();
@@ -1280,27 +1208,23 @@
         }
       }
 
-      // 3) استخلاص نوع المعاملة (بيع / إيجار / أخرى)
       if (/إيجار|ايجار|للايجار|للإيجار|شهري|سنوي/i.test(normalized)) {
         extractedType = "إيجار";
       } else if (/بيع|للبيع/i.test(normalized)) {
         extractedType = "بيع";
       }
 
-      // 4) استخلاص نوع العرض (بقعة / شقة / أرض / سيارة / عمارة / فلة / محل)
       const kindMatch = normalized.match(/(بقعة|بقعه|شقة|شقه|أرض|ارض|سيارة|سياره|عمارة|عماره|فلة|فله|محل|مزرعة|مزرعه|باص|صالون|دينا|هايلكس)/i);
       if (kindMatch && kindMatch[1]) {
         const k = kindMatch[1].replace(/ه$/, "ة");
         extractedTitle = extractedType ? `${k} ${extractedType}` : k;
       }
 
-      // 5) استخلاص المنطقة أو الحي المعروف في عدن
       const areaMatch = normalized.match(/(الحسوة|كريتر|المعلا|المنصورة|خورمكسر|الشيخ\s*عثمان|دار\s*سعد|البريقة|صيرة|التواهي|القلوعة|جولة\s*الكثيري)/i);
       if (areaMatch && areaMatch[1]) {
         extractedArea = /عدن/i.test(normalized) ? `${areaMatch[1]} - عدن` : areaMatch[1];
       }
 
-      // 6) مسح الرقم المستخلص والمبلغ المستخلص وأي أرقام أخرى من التفاصيل
       let cleanedDesc = normalized;
       if (extractedPhone) {
         cleanedDesc = cleanedDesc.replace(new RegExp(extractedPhone.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), " ");
@@ -1312,7 +1236,6 @@
         }
       }
 
-      // إزالة أي أرقام متبقية في نص التفاصيل مع تنظيف الكلمات المرتبطة بالأرقام الفارغة مثل "المساحه في"
       cleanedDesc = cleanedDesc
         .replace(/[0-9٠-٩]+/g, " ")
         .replace(/(\bالمساحه|\bالمساحة)\s+(في|x|\*)\s*/gi, " ")
@@ -1376,13 +1299,18 @@
         if (s > maxSerial) maxSerial = s;
       });
 
+      let changed = false;
       for (let i = list.length - 1; i >= 0; i--) {
         if (!list[i].serialNumber || Number(list[i].serialNumber) <= 0) {
           maxSerial += 1;
           list[i].serialNumber = maxSerial;
+          changed = true;
         }
       }
 
+      if (changed) {
+        saveListings(list);
+      }
       return list;
     }
 
@@ -1425,6 +1353,47 @@
       try {
         localStorage.setItem(USER_LIKES_STORAGE_KEY, JSON.stringify(likesMap));
       } catch (_) {}
+    }
+
+    // عداد إحصائيات القسم (مرات فتح نافذة القسم + مرات القسم المؤكدة لكل إعلان وإجمالي)
+    function loadOathStats() {
+      try {
+        const raw = localStorage.getItem(OATH_STATS_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        return {
+          totalOpens: Number(parsed && parsed.totalOpens ? parsed.totalOpens : 0),
+          totalConfirmed: Number(parsed && parsed.totalConfirmed ? parsed.totalConfirmed : 0),
+          byListing: parsed && parsed.byListing && typeof parsed.byListing === "object" ? parsed.byListing : {}
+        };
+      } catch (_) {
+        return { totalOpens: 0, totalConfirmed: 0, byListing: {} };
+      }
+    }
+
+    function saveOathStats(stats) {
+      try {
+        localStorage.setItem(OATH_STATS_STORAGE_KEY, JSON.stringify(stats));
+      } catch (_) {}
+    }
+
+    function recordOathOpen(listingId) {
+      const stats = loadOathStats();
+      stats.totalOpens = Number(stats.totalOpens || 0) + 1;
+      saveOathStats(stats);
+      if (isAdminLoggedIn) {
+        renderAdminStats();
+      }
+    }
+
+    function recordOathConfirmed(listingId) {
+      const stats = loadOathStats();
+      stats.totalConfirmed = Number(stats.totalConfirmed || 0) + 1;
+      const key = String(listingId || "general");
+      stats.byListing[key] = Number(stats.byListing[key] || 0) + 1;
+      saveOathStats(stats);
+      if (isAdminLoggedIn) {
+        renderAdminStats();
+      }
     }
 
     function recordViewsForListings(items) {
@@ -1565,10 +1534,13 @@
       const tbody = document.getElementById("adminStatsTableBody");
       const totalViewsEl = document.getElementById("adminTotalViewsCount");
       const totalLikesEl = document.getElementById("adminTotalLikesCount");
+      const totalOathsEl = document.getElementById("adminTotalOathsCount");
+      const oathOpensEl = document.getElementById("adminOathOpensCount");
       if (!tbody) return;
 
       const listings = loadListings();
       const map = loadEngagementMap();
+      const oathStats = loadOathStats();
       let totalViews = 0;
       let totalLikes = 0;
 
@@ -1576,6 +1548,7 @@
         const stats = map[String(item.id)] || { views: 0, likes: 0 };
         const v = Number(stats.views || 0);
         const l = Number(stats.likes || 0);
+        const o = Number((oathStats.byListing && oathStats.byListing[String(item.id)]) || 0);
         totalViews += v;
         totalLikes += l;
 
@@ -1584,14 +1557,17 @@
             <td>#${escapeHtml(String(item.serialNumber || "-"))} - ${escapeHtml(item.title || "بدون عنوان")}</td>
             <td>${v}</td>
             <td>${l}</td>
+            <td>${o}</td>
           </tr>
         `;
       }).join("");
 
       if (totalViewsEl) totalViewsEl.textContent = String(totalViews);
       if (totalLikesEl) totalLikesEl.textContent = String(totalLikes);
+      if (totalOathsEl) totalOathsEl.textContent = String(Number(oathStats.totalConfirmed || 0));
+      if (oathOpensEl) oathOpensEl.textContent = String(Number(oathStats.totalOpens || 0));
 
-      tbody.innerHTML = rowsHtml || `<tr><td colspan="3" style="text-align:center;color:#6b7280;">لا توجد بيانات معروضات حالياً.</td></tr>`;
+      tbody.innerHTML = rowsHtml || `<tr><td colspan="4" style="text-align:center;color:#6b7280;">لا توجد بيانات معروضات حالياً.</td></tr>`;
     }
 
     function applyScreenCaptureDeterrence() {
@@ -1780,6 +1756,7 @@
       try {
         const raw = localStorage.getItem(LISTINGS_STORAGE_KEY);
         if (!raw) {
+          localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_LISTINGS));
           return DEFAULT_LISTINGS.slice();
         }
         const parsed = JSON.parse(raw);
@@ -1790,40 +1767,10 @@
       }
     }
 
-    function saveListings(list, syncRemote = true) {
-      const normalized = ensureSerialNumbers(Array.isArray(list) ? list : []);
+    function saveListings(list) {
       try {
-        localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(normalized));
+        localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(list));
       } catch (_) {}
-      if (syncRemote && typeof publishListingsToGitHub === "function") {
-        publishListingsToGitHub(false);
-      }
-    }
-
-    async function refreshListingsFromRemote() {
-      if (typeof fetchRemoteListingsJson !== "function") return;
-      const remoteList = await fetchRemoteListingsJson();
-      if (!Array.isArray(remoteList)) return;
-
-      if (remoteList.length > 0) {
-        const normalized = ensureSerialNumbers(remoteList);
-        try {
-          localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(normalized));
-        } catch (_) {}
-        renderListings();
-        if (isAdminLoggedIn) renderAdminStats();
-      } else {
-        let hasLocal = false;
-        try {
-          hasLocal = Boolean(localStorage.getItem(LISTINGS_STORAGE_KEY));
-        } catch (_) {}
-        if (!hasLocal) {
-          try {
-            localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_LISTINGS));
-          } catch (_) {}
-          renderListings();
-        }
-      }
     }
 
     function escapeHtml(str) {
@@ -1867,6 +1814,8 @@
       if (inputEl) inputEl.value = "";
       if (msgEl) msgEl.textContent = "";
       if (modal) modal.style.display = "flex";
+
+      recordOathOpen(listingId);
     }
 
     function closeOathModal() {
@@ -1898,6 +1847,7 @@
         return;
       }
 
+      recordOathConfirmed(targetId);
       revealedPhonesSession[targetId] = String(found.phone);
       closeOathModal();
       renderListings();
@@ -1913,7 +1863,7 @@
       }
       const currentlyAvailable = isItemAvailable(list[idx]);
       list[idx].saleStatus = currentlyAvailable ? "غير متوفر" : "متوفر";
-      saveListings(list, true);
+      saveListings(list);
       renderListings();
     }
 
@@ -2066,6 +2016,7 @@
       renderPaginationBar(filtered.length, paginatedItems.length);
     }
   </script>
+
   <script>
     function resetFilters() {
       currentVisibleLimit = LISTINGS_PAGE_SIZE;
@@ -2137,7 +2088,6 @@
       const descEl = document.getElementById("itemDesc");
       let desc = descEl ? descEl.value.trim() : "";
 
-      // استخلاص أي أرقام أو بيانات متبقية في التفاصيل ومسحها من التفاصيل قبل الحفظ
       if (desc && hasAnyDigit(desc)) {
         const extracted = extractFromDescriptionText(desc);
         if (!phone && extracted.phone) phone = extracted.phone;
@@ -2169,7 +2119,6 @@
         return;
       }
 
-      // منع كتابة أي أرقام في باقي خانات إنشاء/تعديل العرض ما عدا خانة الرقم (phone) وخانة المبلغ (price) وخانة الصور (images)
       if (hasAnyDigit(title)) {
         if (formMsg) {
           formMsg.style.color = "#c62828";
@@ -2238,7 +2187,7 @@
         });
       }
 
-      saveListings(list, true);
+      saveListings(list);
       renderListings();
       if (formMsg) {
         formMsg.style.color = "#1b5e20";
@@ -2256,7 +2205,7 @@
         return;
       }
       const updated = list.filter(x => String(x.id) !== String(id));
-      saveListings(updated, true);
+      saveListings(updated);
       renderListings();
     }
 
@@ -2265,7 +2214,7 @@
         alert("افتح لوحة الأدمن بالشفرة أولاً لتفعيل صلاحية الحذف.");
         return;
       }
-      saveListings([], true);
+      saveListings([]);
       currentVisibleLimit = LISTINGS_PAGE_SIZE;
       renderListings();
     }
@@ -2281,7 +2230,6 @@
       setInterval(updateClockAndDates, 1000);
       renderAdminStats();
       renderListings();
-      refreshListingsFromRemote();
 
       const descInputEl = document.getElementById("itemDesc");
       if (descInputEl) {
@@ -2296,5 +2244,8 @@
       }
     });
   </script>
+
+  <!-- سوشل بنر (Adsterra Social Bar) -->
+  <script data-cfasync="false" src="https://bicea.org/14/e6d8ba3aef21c3dca2db8da799e4ccad"></script>
 </body>
 </html>
