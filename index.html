@@ -532,10 +532,12 @@
       <div class="row-flex" style="justify-content: space-between; margin-bottom: 12px;">
         <span style="font-size: 0.88rem; color: #14532d; font-weight: bold;">وضع الأدمن مفعّل</span>
         <div class="row-flex">
+          <button type="button" class="btn-success" onclick="publishListingsToGitHub(true)">نشر المعروضات للجميع الآن</button>
           <button type="button" class="btn-soft" onclick="resetFilters()">إعادة ضبط البحث</button>
           <button type="button" class="btn-secondary" onclick="lockAdminPanel()">قفل لوحة الأدمن</button>
         </div>
       </div>
+      <div id="githubSyncStatus" style="font-size: 0.85rem; font-weight: bold; color: #14532d; margin-bottom: 12px;"></div>
 
       <!-- إحصائيات المشاهدات والإعجابات في لوحة الأدمن -->
       <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:14px;">
@@ -567,7 +569,7 @@
       <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:14px;">
         <div style="font-weight:bold;color:#14532d;margin-bottom:6px;">صلاحيات إدارة المعروضات للأدمن:</div>
         <p style="font-size:0.88rem;color:#374151;margin-bottom:8px;">
-          بصفتك أدمن يمكنك حذف أي معروض من القائمة أو مسح جميع المعروضات عند الحاجة. التعديل وتبديل حالة التوفر مخصص لمنشئ المعروض فقط.
+          بصفتك أدمن يمكنك حذف أي معروض من القائمة أو مسح جميع المعروضات عند الحاجة، ويتم رفع التحديث إلى listings.json عند توفر التوكن. التعديل وتبديل حالة التوفر مخصص لمنشئ المعروض فقط.
         </p>
         <button type="button" class="btn-danger" onclick="clearAllListingsByAdmin()">حذف جميع المعروضات (أدمن)</button>
       </div>
@@ -716,6 +718,7 @@
     const GH_PROJECT = "aden-aqar";
     const GH_BRANCH = "main";
     const GH_FOLDER = "images";
+    const GH_LISTINGS_FILE = "listings.json";
     const GH_TOKEN_STORAGE = "aden_aqar_gh_token_persistent_v1";
 
     let isUploadCancelled = false;
@@ -809,6 +812,131 @@
       const inputEl = document.getElementById("adminGhTokenInput");
       if (!inputEl) return;
       inputEl.type = inputEl.type === "password" ? "text" : "password";
+    }
+
+    function setSyncStatusMessage(msg, isError = false) {
+      const el = document.getElementById("githubSyncStatus");
+      if (!el) return;
+      el.style.color = isError ? "#b91c1c" : "#14532d";
+      el.textContent = msg;
+    }
+
+    function encodeUtf8ToBase64(str) {
+      const bytes = new TextEncoder().encode(String(str || ""));
+      let binary = "";
+      for (let i = 0; i < bytes.length; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function decodeBase64ToUtf8(b64) {
+      const cleanB64 = String(b64 || "").replace(/\s+/g, "");
+      const binary = atob(cleanB64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return new TextDecoder().decode(bytes);
+    }
+
+    async function fetchRemoteListingsJson() {
+      const publicUrl = `https://raw.githubusercontent.com/${GH_ACCOUNT}/${GH_PROJECT}/${GH_BRANCH}/${GH_LISTINGS_FILE}?t=${Date.now()}`;
+      try {
+        const res = await fetch(publicUrl, { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          if (Array.isArray(data)) {
+            return data;
+          }
+        }
+      } catch (_) {}
+
+      const token = getSavedOrTypedToken();
+      if (token) {
+        try {
+          const apiUrl = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_LISTINGS_FILE}?ref=${encodeURIComponent(GH_BRANCH)}&_=${Date.now()}`;
+          const res = await fetch(apiUrl, {
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json"
+            },
+            cache: "no-store"
+          });
+          if (res.ok) {
+            const info = await res.json();
+            if (info && info.content) {
+              const decoded = decodeBase64ToUtf8(info.content);
+              const parsed = JSON.parse(decoded);
+              if (Array.isArray(parsed)) {
+                return parsed;
+              }
+            }
+          }
+        } catch (_) {}
+      }
+
+      return null;
+    }
+
+    async function getCurrentFileShaOnGitHub(token) {
+      const apiUrl = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_LISTINGS_FILE}?ref=${encodeURIComponent(GH_BRANCH)}&_=${Date.now()}`;
+      const res = await fetch(apiUrl, {
+        headers: {
+          "Authorization": `Bearer ${token}`,
+          "Accept": "application/vnd.github+json"
+        },
+        cache: "no-store"
+      });
+      if (res.status === 404) return null;
+      if (!res.ok) {
+        const txt = await res.text().catch(() => "");
+        throw new Error(`تعذر قراءة حالة ملف ${GH_LISTINGS_FILE} (${res.status}): ${txt}`);
+      }
+      const data = await res.json();
+      return data && data.sha ? data.sha : null;
+    }
+
+    async function publishListingsToGitHub(showAlertOnMissingToken = false) {
+      const token = getSavedOrTypedToken();
+      if (!token) {
+        setSyncStatusMessage("لم يتم النشر العام: أدخل رمز GitHub Token واحفظه في لوحة الأدمن أولاً.", true);
+        if (showAlertOnMissingToken) {
+          alert("يرجى إدخال وحفظ رمز GitHub Token في لوحة الأدمن لنشر المعروضات للجميع.");
+        }
+        return false;
+      }
+
+      setSyncStatusMessage("جاري نشر وتحديث المعروضات للجميع في listings.json...", false);
+      try {
+        const currentList = typeof loadListings === "function" ? loadListings() : [];
+        const jsonContent = JSON.stringify(currentList, null, 2);
+        const base64Content = encodeUtf8ToBase64(jsonContent);
+        const sha = await getCurrentFileShaOnGitHub(token);
+        const putUrl = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_LISTINGS_FILE}`;
+        const payload = {
+          message: `Update ${GH_LISTINGS_FILE} from Aden Aqarat`,
+          content: base64Content,
+          branch: GH_BRANCH
+        };
+        if (sha) payload.sha = sha;
+
+        let res = await xhrPutGitHubFile(putUrl, token, "Bearer", payload);
+        if (!res.ok && res.status === 401) {
+          res = await xhrPutGitHubFile(putUrl, token, "token", payload);
+        }
+
+        if (!res.ok) {
+          const ghMsg = res.data && res.data.message ? res.data.message : res.rawText;
+          throw new Error(`فشل تحديث ${GH_LISTINGS_FILE} (${res.status}): ${ghMsg || "تحقق من صلاحيات التوكن"}`);
+        }
+
+        setSyncStatusMessage(`تم نشر ${currentList.length} معروض للجميع بنجاح في listings.json.`, false);
+        return true;
+      } catch (err) {
+        setSyncStatusMessage(err && err.message ? err.message : "تعذر النشر إلى GitHub.", true);
+        return false;
+      }
     }
 
     function openAdminCodeModal() {
@@ -1248,18 +1376,13 @@
         if (s > maxSerial) maxSerial = s;
       });
 
-      let changed = false;
       for (let i = list.length - 1; i >= 0; i--) {
         if (!list[i].serialNumber || Number(list[i].serialNumber) <= 0) {
           maxSerial += 1;
           list[i].serialNumber = maxSerial;
-          changed = true;
         }
       }
 
-      if (changed) {
-        saveListings(list);
-      }
       return list;
     }
 
@@ -1657,7 +1780,6 @@
       try {
         const raw = localStorage.getItem(LISTINGS_STORAGE_KEY);
         if (!raw) {
-          localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_LISTINGS));
           return DEFAULT_LISTINGS.slice();
         }
         const parsed = JSON.parse(raw);
@@ -1668,10 +1790,40 @@
       }
     }
 
-    function saveListings(list) {
+    function saveListings(list, syncRemote = true) {
+      const normalized = ensureSerialNumbers(Array.isArray(list) ? list : []);
       try {
-        localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(list));
+        localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(normalized));
       } catch (_) {}
+      if (syncRemote && typeof publishListingsToGitHub === "function") {
+        publishListingsToGitHub(false);
+      }
+    }
+
+    async function refreshListingsFromRemote() {
+      if (typeof fetchRemoteListingsJson !== "function") return;
+      const remoteList = await fetchRemoteListingsJson();
+      if (!Array.isArray(remoteList)) return;
+
+      if (remoteList.length > 0) {
+        const normalized = ensureSerialNumbers(remoteList);
+        try {
+          localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(normalized));
+        } catch (_) {}
+        renderListings();
+        if (isAdminLoggedIn) renderAdminStats();
+      } else {
+        let hasLocal = false;
+        try {
+          hasLocal = Boolean(localStorage.getItem(LISTINGS_STORAGE_KEY));
+        } catch (_) {}
+        if (!hasLocal) {
+          try {
+            localStorage.setItem(LISTINGS_STORAGE_KEY, JSON.stringify(DEFAULT_LISTINGS));
+          } catch (_) {}
+          renderListings();
+        }
+      }
     }
 
     function escapeHtml(str) {
@@ -1761,7 +1913,7 @@
       }
       const currentlyAvailable = isItemAvailable(list[idx]);
       list[idx].saleStatus = currentlyAvailable ? "غير متوفر" : "متوفر";
-      saveListings(list);
+      saveListings(list, true);
       renderListings();
     }
 
@@ -2086,7 +2238,7 @@
         });
       }
 
-      saveListings(list);
+      saveListings(list, true);
       renderListings();
       if (formMsg) {
         formMsg.style.color = "#1b5e20";
@@ -2104,7 +2256,7 @@
         return;
       }
       const updated = list.filter(x => String(x.id) !== String(id));
-      saveListings(updated);
+      saveListings(updated, true);
       renderListings();
     }
 
@@ -2113,7 +2265,7 @@
         alert("افتح لوحة الأدمن بالشفرة أولاً لتفعيل صلاحية الحذف.");
         return;
       }
-      saveListings([]);
+      saveListings([], true);
       currentVisibleLimit = LISTINGS_PAGE_SIZE;
       renderListings();
     }
@@ -2129,6 +2281,7 @@
       setInterval(updateClockAndDates, 1000);
       renderAdminStats();
       renderListings();
+      refreshListingsFromRemote();
 
       const descInputEl = document.getElementById("itemDesc");
       if (descInputEl) {
