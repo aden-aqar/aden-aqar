@@ -550,6 +550,10 @@
       border-top: 1px solid #e5e7eb;
     }
 
+    .after-more-ads-box {
+      margin-top: 16px;
+    }
+
     .modal-backdrop {
       position: fixed;
       inset: 0;
@@ -767,30 +771,23 @@
       </div>
     </section>
 
-    <!-- إعلان ناتيف بنر (Adsterra Native Banner) في موقع مناسب قبل المعروضات -->
-    <section class="ad-slot-card" aria-label="إعلان">
-      <div class="ad-slot-label">إعلان</div>
-      <script async fetchpriority="high" data-cfasync="false" src="https://bicea.org/21/da0578ab4321de88e90ed354491c9850"></script>
-      <div id="container-da0578ab4321de88e90ed354491c9850"></div>
-    </section>
-
     <section class="card">
       <div class="card-title">المعروضات المتاحة</div>
       <div class="listings-grid" id="listingsContainer"></div>
       <div class="pagination-bar" id="listingsPaginationBar"></div>
 
-      <!-- بنر إعلاني 300x250 أسفل المعروضات -->
-      <div class="banner-300x250-wrap" aria-label="إعلان بنر">
-        <script>
-          atOptions = {
-            'key' : '9bd62d4ebb5014f88bb8978914f3d708',
-            'format' : 'iframe',
-            'height' : 250,
-            'width' : 300,
-            'params' : {}
-          };
-        </script>
-        <script data-cfasync="false" src="https://bicea.org/22/9bd62d4ebb5014f88bb8978914f3d708"></script>
+      <!-- جميع الإعلانات (ناتيف بنر + بنر 300x250 + سوشل بنر) تظهر فقط بعد الضغط على عبارة "المزيد" -->
+      <div id="afterMoreAdsContainer" class="after-more-ads-box hidden" aria-label="إعلانات بعد المزيد">
+        <section class="ad-slot-card" aria-label="إعلان ناتيف بنر">
+          <div class="ad-slot-label">إعلان</div>
+          <div id="nativeAdSlotMount"></div>
+        </section>
+
+        <div class="banner-300x250-wrap" aria-label="إعلان بنر">
+          <div id="banner300x250SlotMount"></div>
+        </div>
+
+        <div id="socialBarSlotMount"></div>
       </div>
     </section>
   </main>
@@ -1110,7 +1107,6 @@
       });
     }
 
-    // ضغط الصورة في المتصفح قبل الرفع لتقليل المساحة والسرعة دون فقدان الوضوح
     async function compressImageFileForUpload(file) {
       if (!file || !/^image\//i.test(file.type || "")) {
         return await readFileAsBase64Direct(file);
@@ -1314,15 +1310,87 @@
     const ENGAGEMENT_STORAGE_KEY = "aden_aqar_engagement_v1";
     const USER_LIKES_STORAGE_KEY = "aden_aqar_user_likes_v1";
     const OATH_STATS_STORAGE_KEY = "aden_aqar_oath_stats_v1";
-    const LISTINGS_PAGE_SIZE = 50;
+    const LISTINGS_PAGE_SIZE = 10;
+
+    // روابط الإعلانات الثلاثة (تُفعّل وتُعرض فقط بعد الضغط على عبارة "المزيد")
+    const NATIVE_AD_SCRIPT_SRC = "https://bicea.org/21/da0578ab4321de88e90ed354491c9850";
+    const NATIVE_AD_CONTAINER_ID = "container-da0578ab4321de88e90ed354491c9850";
+    const BANNER_300X250_KEY = "9bd62d4ebb5014f88bb8978914f3d708";
+    const BANNER_300X250_SCRIPT_SRC = "https://bicea.org/22/9bd62d4ebb5014f88bb8978914f3d708";
+    const SOCIAL_BAR_SCRIPT_SRC = "https://bicea.org/14/e6d8ba3aef21c3dca2db8da799e4ccad";
 
     const revealedPhonesSession = {};
     const sessionViewedMap = {};
     const copyFeedbackMap = {};
     const expandedDetailsMap = {};
     let currentVisibleLimit = LISTINGS_PAGE_SIZE;
+    let hasClickedMoreAdsUnlocked = false;
+    let afterMoreAdsMounted = false;
 
-    // تأمين الروابط ومنع الروابط الخطيرة
+    function mountAfterMoreAdsOnce() {
+      if (afterMoreAdsMounted) return;
+      const wrapper = document.getElementById("afterMoreAdsContainer");
+      const nativeMount = document.getElementById("nativeAdSlotMount");
+      const bannerMount = document.getElementById("banner300x250SlotMount");
+      const socialMount = document.getElementById("socialBarSlotMount");
+      if (!wrapper || !nativeMount || !bannerMount || !socialMount) return;
+
+      afterMoreAdsMounted = true;
+      wrapper.classList.remove("hidden");
+
+      // 1) إعلان ناتيف بنر
+      const nativeDiv = document.createElement("div");
+      nativeDiv.id = NATIVE_AD_CONTAINER_ID;
+      const nativeScript = document.createElement("script");
+      nativeScript.async = true;
+      nativeScript.setAttribute("fetchpriority", "high");
+      nativeScript.setAttribute("data-cfasync", "false");
+      nativeScript.src = NATIVE_AD_SCRIPT_SRC;
+      nativeMount.appendChild(nativeScript);
+      nativeMount.appendChild(nativeDiv);
+
+      // 2) بنر 300x250
+      const bannerConfigScript = document.createElement("script");
+      bannerConfigScript.textContent = `
+        atOptions = {
+          'key' : '${BANNER_300X250_KEY}',
+          'format' : 'iframe',
+          'height' : 250,
+          'width' : 300,
+          'params' : {}
+        };
+      `;
+      const bannerScript = document.createElement("script");
+      bannerScript.setAttribute("data-cfasync", "false");
+      bannerScript.src = BANNER_300X250_SCRIPT_SRC;
+      bannerMount.appendChild(bannerConfigScript);
+      bannerMount.appendChild(bannerScript);
+
+      // 3) سوشل بنر
+      const socialScript = document.createElement("script");
+      socialScript.setAttribute("data-cfasync", "false");
+      socialScript.src = SOCIAL_BAR_SCRIPT_SRC;
+      socialMount.appendChild(socialScript);
+    }
+
+    function updateAfterMoreAdsVisibility(totalFilteredCount, currentlyShownCount) {
+      const wrapper = document.getElementById("afterMoreAdsContainer");
+      if (!wrapper) return;
+
+      const hasMoreButtonNow = totalFilteredCount > currentlyShownCount;
+      if (hasMoreButtonNow && !hasClickedMoreAdsUnlocked) {
+        wrapper.classList.add("hidden");
+        return;
+      }
+
+      if (hasClickedMoreAdsUnlocked) {
+        mountAfterMoreAdsOnce();
+        wrapper.classList.remove("hidden");
+      } else {
+        wrapper.classList.add("hidden");
+      }
+    }
+
     function sanitizeSafeUrl(rawSrc) {
       const clean = String(rawSrc || "").trim();
       if (!clean) return "";
@@ -1342,7 +1410,6 @@
       return "";
     }
 
-    // تحويل رقم من 1 إلى 3 خانات فقط (0 إلى 999) إلى حروف عربية
     function numberToArabicWordsUpTo3Digits(num) {
       const n = Number(num);
       if (!Number.isInteger(n) || n < 0 || n > 999) return null;
@@ -1392,7 +1459,6 @@
       return parts.join(" و");
     }
 
-    // تحويل الأرقام المكونة من 1 إلى 3 خانات فقط داخل النص إلى حروف
     function convertShortNumbersInTextToWords(rawText) {
       const normalized = normalizeArabicDigits(String(rawText || ""));
       const convertedList = [];
@@ -1673,7 +1739,6 @@
       return maxSerial + 1;
     }
 
-    // عند تجاوز العروض 1000 يتم حذف أقدم 100 عرض (آخر 100 عنصر لأن الأحدث يُضاف في المقدمة)
     function pruneOldListingsWhenOverLimit(list) {
       if (!Array.isArray(list) || list.length <= LISTINGS_LIMIT_THRESHOLD) {
         return { list: Array.isArray(list) ? list : [], prunedItems: [] };
@@ -1683,7 +1748,6 @@
       return { list: keptList, prunedItems };
     }
 
-    // حذف صور المعروضات المحذوفة من مجلد images على GitHub إن كانت داخل المستودع
     async function cleanupPrunedImagesFromGitHub(prunedItems) {
       if (!Array.isArray(prunedItems) || !prunedItems.length) return;
       const token = getSavedOrTypedToken();
@@ -1865,8 +1929,10 @@
     }
 
     function showMoreListings() {
+      hasClickedMoreAdsUnlocked = true;
       currentVisibleLimit += LISTINGS_PAGE_SIZE;
       renderListings();
+      mountAfterMoreAdsOnce();
     }
 
     function onSearchOrFilterChange() {
@@ -2135,7 +2201,8 @@
         hijriEl.textContent = `الهجري: ${hijriStr}`;
       }
     }
-
+  </script>
+  <script>
     const DEFAULT_LISTINGS = [
       {
         id: "sample-1",
@@ -2314,7 +2381,7 @@
         }
 
         saveListingsToLocalOnly(merged);
-        currentVisibleLimit = Math.max(LISTINGS_PAGE_SIZE, merged.length);
+        currentVisibleLimit = LISTINGS_PAGE_SIZE;
         renderListings();
         if (isAdminLoggedIn) renderAdminStats();
         setJsonSyncStatus(`متزامن مع listings.json (${merged.length} معروض).`);
@@ -2463,6 +2530,7 @@
       if (!filtered.length) {
         container.innerHTML = `<p style="color:#4b5563;">لا توجد معروضات مطابقة للبحث الحالي.</p>`;
         renderPaginationBar(0, 0);
+        updateAfterMoreAdsVisibility(0, 0);
         return;
       }
 
@@ -2589,10 +2657,9 @@
       }).join("");
 
       renderPaginationBar(filtered.length, paginatedItems.length);
+      updateAfterMoreAdsVisibility(filtered.length, paginatedItems.length);
     }
-  </script>
 
-  <script>
     function resetFilters() {
       currentVisibleLimit = LISTINGS_PAGE_SIZE;
       const searchEl = document.getElementById("searchInput");
@@ -2886,8 +2953,5 @@
       }
     });
   </script>
-
-  <!-- سوشل بنر (Adsterra Social Bar) -->
-  <script data-cfasync="false" src="https://bicea.org/14/e6d8ba3aef21c3dca2db8da799e4ccad"></script>
 </body>
 </html>
