@@ -680,7 +680,7 @@
           <textarea id="adminItemImages" rows="3" placeholder="https://.../photo1.jpg أو images/123.jpg"></textarea>
 
           <div class="upload-box">
-            <label for="adminItemFileUpload">تحميل عدة صور من الجهاز إلى مستودع aden-aqar:</label>
+            <label for="adminItemFileUpload">تحميل عدة صور من الجهاز إلى مستودع aden-aqar (يتم ضغطها تلقائياً):</label>
             <input type="file" id="adminItemFileUpload" accept="image/*" multiple />
             <div class="row-flex">
               <button type="button" class="btn-primary" id="adminStartUploadBtn" onclick="uploadSelectedImagesToGitHub('admin')">تحميل الصور المختارة</button>
@@ -736,7 +736,7 @@
       <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:14px;">
         <div style="font-weight:bold;color:#14532d;margin-bottom:6px;">صلاحيات إدارة المعروضات للأدمن:</div>
         <p style="font-size:0.88rem;color:#374151;margin-bottom:8px;">
-          بصفتك أدمن يمكنك إضافة وتعديل وحذف أي معروض من القائمة أو مسح جميع المعروضات وتحديث ملف listings.json على GitHub.
+          بصفتك أدمن يمكنك إضافة وتعديل وحذف أي معروض من القائمة أو مسح جميع المعروضات وتحديث ملف listings.json على GitHub. عند تجاوز العروض 1000 عرض يتم تلقائياً حذف أقدم 100 عرض.
         </p>
         <button type="button" class="btn-danger" onclick="clearAllListingsByAdmin()">حذف جميع المعروضات (أدمن)</button>
       </div>
@@ -845,7 +845,7 @@
         <textarea id="itemImages" rows="3" placeholder="https://.../photo1.jpg أو images/123.jpg"></textarea>
 
         <div class="upload-box">
-          <label for="itemFileUpload">تحميل عدة صور من الجهاز إلى مستودع aden-aqar:</label>
+          <label for="itemFileUpload">تحميل عدة صور من الجهاز إلى مستودع aden-aqar (يتم ضغطها تلقائياً):</label>
           <input type="file" id="itemFileUpload" accept="image/*" multiple />
           <div class="row-flex">
             <button type="button" class="btn-primary" id="startUploadBtn" onclick="uploadSelectedImagesToGitHub('modal')">تحميل الصور المختارة</button>
@@ -885,7 +885,6 @@
       <div id="oathMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
     </div>
   </div>
-
   <script>
     // إعدادات المستودع والصفحة الخاصة بـ aden-aqar
     const ADMIN_PASSCODE = "9270268911";
@@ -895,6 +894,13 @@
     const GH_FOLDER = "images";
     const GH_LISTINGS_FILE = "listings.json";
     const GH_TOKEN_STORAGE = "aden_aqar_gh_token_persistent_v1";
+
+    // إعدادات ضغط الصور وحد العروض (أكثر من 1000 يحذف أقدم 100)
+    const MAX_IMAGE_WIDTH = 1024;
+    const MAX_IMAGE_HEIGHT = 1024;
+    const IMAGE_JPEG_QUALITY = 0.75;
+    const LISTINGS_LIMIT_THRESHOLD = 1000;
+    const LISTINGS_PRUNE_BATCH = 100;
 
     let isUploadCancelled = false;
     let activeUploadXhr = null;
@@ -1104,6 +1110,56 @@
       });
     }
 
+    // ضغط الصورة في المتصفح قبل الرفع لتقليل المساحة والسرعة دون فقدان الوضوح
+    async function compressImageFileForUpload(file) {
+      if (!file || !/^image\//i.test(file.type || "")) {
+        return await readFileAsBase64Direct(file);
+      }
+      if (/image\/svg\+xml/i.test(file.type || "")) {
+        return await readFileAsBase64Direct(file);
+      }
+
+      const dataUrl = await new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => resolve(String(reader.result || ""));
+        reader.onerror = () => reject(new Error("تعذر قراءة الصورة للضغط."));
+        reader.readAsDataURL(file);
+      });
+
+      const img = await new Promise((resolve, reject) => {
+        const imageObj = new Image();
+        imageObj.onload = () => resolve(imageObj);
+        imageObj.onerror = () => reject(new Error("تعذر تحميل الصورة للضغط."));
+        imageObj.src = dataUrl;
+      });
+
+      let targetW = img.naturalWidth || img.width || MAX_IMAGE_WIDTH;
+      let targetH = img.naturalHeight || img.height || MAX_IMAGE_HEIGHT;
+
+      if (targetW > MAX_IMAGE_WIDTH || targetH > MAX_IMAGE_HEIGHT) {
+        const ratio = Math.min(MAX_IMAGE_WIDTH / targetW, MAX_IMAGE_HEIGHT / targetH);
+        targetW = Math.max(1, Math.round(targetW * ratio));
+        targetH = Math.max(1, Math.round(targetH * ratio));
+      }
+
+      const canvas = document.createElement("canvas");
+      canvas.width = targetW;
+      canvas.height = targetH;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) {
+        return await readFileAsBase64Direct(file);
+      }
+
+      ctx.fillStyle = "#ffffff";
+      ctx.fillRect(0, 0, targetW, targetH);
+      ctx.drawImage(img, 0, 0, targetW, targetH);
+
+      const compressedDataUrl = canvas.toDataURL("image/jpeg", IMAGE_JPEG_QUALITY);
+      const commaIndex = compressedDataUrl.indexOf(",");
+      const b64 = commaIndex !== -1 ? compressedDataUrl.slice(commaIndex + 1) : compressedDataUrl;
+      return { base64: b64, ext: "jpg" };
+    }
+
     function xhrPutGitHubFile(url, token, authPrefix, payload) {
       return new Promise((resolve, reject) => {
         const xhr = new XMLHttpRequest();
@@ -1192,15 +1248,15 @@
         for (let i = 0; i < fileEl.files.length; i++) {
           if (isUploadCancelled) break;
           const f = fileEl.files[i];
-          if (msgEl) msgEl.textContent = `جاري رفع الصورة ${i + 1} من ${fileEl.files.length}...`;
+          if (msgEl) msgEl.textContent = `جاري ضغط ورفع الصورة ${i + 1} من ${fileEl.files.length}...`;
 
-          const fileInfo = await readFileAsBase64Direct(f);
+          const fileInfo = await compressImageFileForUpload(f);
           if (isUploadCancelled) break;
 
           const fileName = `${Date.now()}-${i + 1}-aqar.${fileInfo.ext}`;
           const endpoint = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_FOLDER}/${fileName}`;
           const payload = {
-            message: `Upload ${fileName}`,
+            message: `Upload compressed ${fileName}`,
             content: fileInfo.base64,
             branch: GH_BRANCH
           };
@@ -1230,7 +1286,7 @@
           fileEl.value = "";
           if (msgEl) {
             msgEl.style.color = "#1b5e20";
-            msgEl.textContent = `تم رفع ${uploadedUrls.length} صورة بنجاح وإضافة روابطها للعرض.`;
+            msgEl.textContent = `تم ضغط ورفع ${uploadedUrls.length} صورة بنجاح وإضافة روابطها للعرض.`;
           }
         }
       } catch (err) {
@@ -1265,6 +1321,26 @@
     const copyFeedbackMap = {};
     const expandedDetailsMap = {};
     let currentVisibleLimit = LISTINGS_PAGE_SIZE;
+
+    // تأمين الروابط ومنع الروابط الخطيرة
+    function sanitizeSafeUrl(rawSrc) {
+      const clean = String(rawSrc || "").trim();
+      if (!clean) return "";
+      if (/^(javascript|vbscript|data:text\/html):/i.test(clean)) {
+        return "";
+      }
+      if (/^https?:\/\//i.test(clean)) {
+        return clean;
+      }
+      if (/^data:image\/(png|jpeg|jpg|webp|gif);base64,/i.test(clean)) {
+        return clean;
+      }
+      const normalizedRel = clean.replace(/^\.?\//, "");
+      if (/^[a-zA-Z0-9_\-\/\.]+$/.test(normalizedRel) && !normalizedRel.includes("..")) {
+        return normalizedRel;
+      }
+      return "";
+    }
 
     // تحويل رقم من 1 إلى 3 خانات فقط (0 إلى 999) إلى حروف عربية
     function numberToArabicWordsUpTo3Digits(num) {
@@ -1597,6 +1673,70 @@
       return maxSerial + 1;
     }
 
+    // عند تجاوز العروض 1000 يتم حذف أقدم 100 عرض (آخر 100 عنصر لأن الأحدث يُضاف في المقدمة)
+    function pruneOldListingsWhenOverLimit(list) {
+      if (!Array.isArray(list) || list.length <= LISTINGS_LIMIT_THRESHOLD) {
+        return { list: Array.isArray(list) ? list : [], prunedItems: [] };
+      }
+      const prunedItems = list.slice(-LISTINGS_PRUNE_BATCH);
+      const keptList = list.slice(0, list.length - LISTINGS_PRUNE_BATCH);
+      return { list: keptList, prunedItems };
+    }
+
+    // حذف صور المعروضات المحذوفة من مجلد images على GitHub إن كانت داخل المستودع
+    async function cleanupPrunedImagesFromGitHub(prunedItems) {
+      if (!Array.isArray(prunedItems) || !prunedItems.length) return;
+      const token = getSavedOrTypedToken();
+      if (!token) return;
+
+      const repoImagePrefix = `https://raw.githubusercontent.com/${GH_ACCOUNT}/${GH_PROJECT}/${GH_BRANCH}/${GH_FOLDER}/`;
+      const pathsToDelete = new Set();
+
+      prunedItems.forEach(item => {
+        const imgs = Array.isArray(item && item.images) ? item.images : [];
+        imgs.forEach(src => {
+          const clean = String(src || "").trim();
+          if (clean.startsWith(repoImagePrefix)) {
+            const fileName = clean.slice(repoImagePrefix.length).split("?")[0];
+            if (fileName) pathsToDelete.add(`${GH_FOLDER}/${fileName}`);
+          } else if (clean.startsWith(`${GH_FOLDER}/`)) {
+            const fileName = clean.slice(`${GH_FOLDER}/`.length).split("?")[0];
+            if (fileName) pathsToDelete.add(`${GH_FOLDER}/${fileName}`);
+          }
+        });
+      });
+
+      for (const filePath of pathsToDelete) {
+        try {
+          const metaUrl = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${filePath}?ref=${encodeURIComponent(GH_BRANCH)}`;
+          const metaResp = await fetch(metaUrl, {
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json"
+            }
+          });
+          if (!metaResp.ok) continue;
+          const metaData = await metaResp.json();
+          if (!metaData || !metaData.sha) continue;
+
+          await fetch(`https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${filePath}`, {
+            method: "DELETE",
+            headers: {
+              "Authorization": `Bearer ${token}`,
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+            },
+            body: JSON.stringify({
+              message: `Prune old listing image ${filePath}`,
+              sha: metaData.sha,
+              branch: GH_BRANCH
+            })
+          });
+        } catch (_) {}
+      }
+    }
+  </script>
+  <script>
     function loadEngagementMap() {
       try {
         const raw = localStorage.getItem(ENGAGEMENT_STORAGE_KEY);
@@ -2157,7 +2297,6 @@
         const localList = loadListings();
         const myKey = getOrCreateOwnerKey();
 
-        // الاحتفاظ بعروض المستخدم المحلية غير الموجودة في ملف json بعد، ودمج عروض json
         const remoteIds = new Set(remoteData.map(x => String(x.id)));
         const pendingLocalOnly = localList.filter(x =>
           x &&
@@ -2167,12 +2306,18 @@
           !String(x.id).startsWith("sample-")
         );
 
-        const merged = ensureSerialNumbers(pendingLocalOnly.concat(remoteData), false);
+        let merged = ensureSerialNumbers(pendingLocalOnly.concat(remoteData), false);
+        const pruneRes = pruneOldListingsWhenOverLimit(merged);
+        if (pruneRes.prunedItems.length > 0) {
+          merged = pruneRes.list;
+          cleanupPrunedImagesFromGitHub(pruneRes.prunedItems);
+        }
+
         saveListingsToLocalOnly(merged);
         currentVisibleLimit = Math.max(LISTINGS_PAGE_SIZE, merged.length);
         renderListings();
         if (isAdminLoggedIn) renderAdminStats();
-        setJsonSyncStatus(`متزامن مع listings.json (${remoteData.length} معروض في الملف).`);
+        setJsonSyncStatus(`متزامن مع listings.json (${merged.length} معروض).`);
       } catch (_) {
         if (showFeedback) {
           setJsonSyncStatus("يتم عرض المعروضات المحفوظة محلياً.", true);
@@ -2181,9 +2326,18 @@
     }
 
     async function saveListings(list, commitMessage = "Update listings.json") {
-      const normalized = ensureSerialNumbers(Array.isArray(list) ? list : [], false);
+      let normalized = ensureSerialNumbers(Array.isArray(list) ? list : [], false);
+      const pruneRes = pruneOldListingsWhenOverLimit(normalized);
+      if (pruneRes.prunedItems.length > 0) {
+        normalized = pruneRes.list;
+        cleanupPrunedImagesFromGitHub(pruneRes.prunedItems);
+      }
       saveListingsToLocalOnly(normalized);
-      return await pushListingsToGitHubJson(normalized, commitMessage);
+      const pushRes = await pushListingsToGitHubJson(normalized, commitMessage);
+      return {
+        ...pushRes,
+        prunedCount: pruneRes.prunedItems.length
+      };
     }
 
     function escapeHtml(str) {
@@ -2195,8 +2349,8 @@
     }
 
     function resolveImageSrc(rawSrc) {
-      const clean = String(rawSrc || "").trim();
-      if (!clean) {
+      const safe = sanitizeSafeUrl(rawSrc);
+      if (!safe) {
         return "data:image/svg+xml;charset=UTF-8," + encodeURIComponent(
           `<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240">
             <rect width="400" height="240" fill="#e5e7eb"/>
@@ -2204,10 +2358,7 @@
           </svg>`
         );
       }
-      if (/^https?:\/\//i.test(clean) || clean.startsWith("data:")) {
-        return clean;
-      }
-      return clean.replace(/^\.?\//, "");
+      return safe;
     }
 
     function updateCounters(totalCount, visibleCount) {
@@ -2338,7 +2489,10 @@
           : fullDesc;
 
         const extraPhotosHtml = isExpanded && imgs.length > 1
-          ? `<div class="row-flex" style="margin:6px 0;">${imgs.slice(1).map(src => `<img src="${escapeHtml(resolveImageSrc(src))}" alt="صورة إضافية" style="width:70px;height:55px;object-fit:cover;border-radius:6px;border:1px solid #d1d5db;" onerror="this.style.display='none';" />`).join("")}</div>`
+          ? `<div class="row-flex" style="margin:6px 0;">${imgs.slice(1).map(src => {
+              const safeSrc = sanitizeSafeUrl(src);
+              return safeSrc ? `<img src="${escapeHtml(safeSrc)}" alt="صورة إضافية" style="width:70px;height:55px;object-fit:cover;border-radius:6px;border:1px solid #d1d5db;" onerror="this.style.display='none';" />` : "";
+            }).join("")}</div>`
           : "";
 
         const moreDetailsHtml = `
@@ -2360,7 +2514,6 @@
           ? `<div class="phone-reveal-box">رقم المعلن: ${escapeHtml(revealedPhonesSession[String(item.id)])}</div>`
           : `<button type="button" class="btn-success" style="width:100%;margin:8px 0;" onclick="openOathModal('${escapeHtml(item.id)}')">اضغط لمعرفة الرقم</button>`;
 
-        // أيقونة التحكم بالحالة في شريط العنوان
         const titleStatusControlBtn = canEdit
           ? `<button type="button"
               class="owner-status-icon-btn ${available ? "is-available" : "is-unavailable"}"
@@ -2576,7 +2729,7 @@
 
       const imagesRaw = imagesEl ? imagesEl.value.trim() : "";
       const images = imagesRaw
-        ? imagesRaw.split(/\n+/).map(s => s.trim()).filter(Boolean)
+        ? imagesRaw.split(/\n+/).map(s => sanitizeSafeUrl(s.trim())).filter(Boolean)
         : [];
 
       if (!title || !area || !price || !phone) {
@@ -2667,9 +2820,10 @@
 
       if (formMsg) {
         formMsg.style.color = "#1b5e20";
-        formMsg.textContent = syncResult.synced
+        const pruneNote = syncResult.prunedCount > 0 ? ` (تم حذف أقدم ${syncResult.prunedCount} معروض لتجاوز الحد 1000)` : "";
+        formMsg.textContent = (syncResult.synced
           ? "تم حفظ المعروض وتحديث ملف listings.json على GitHub بنجاح."
-          : "تم حفظ المعروض محلياً (أدخل التوكن في لوحة الأدمن لتحديث listings.json تلقائياً).";
+          : "تم حفظ المعروض محلياً (أدخل التوكن في لوحة الأدمن لتحديث listings.json تلقائياً).") + pruneNote;
       }
 
       if (isAdmin) {
