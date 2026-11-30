@@ -4,6 +4,28 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>عدن للعقارات - Aden Aqarat</title>
+
+  <!-- إعدادات أرشفة جوجل و Google Search Console -->
+  <meta name="description" content="منصة عدن للعقارات والسيارات - تصفح أحدث العروض العقارية والمركبات في عدن، شقق، أراضي، منازل وسيارات للبيع والإيجار." />
+  <meta name="keywords" content="عقارات عدن, سيارات عدن, شقق للبيع عدن, شقق للإيجار عدن, أراضي عدن, كريتر, المعلا, المنصورة, خورمكسر, الشيخ عثمان, عدن عقار" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow" />
+  <link rel="canonical" href="https://aden-aqar.github.io/aden-aqar/" />
+  <!-- ضع رمز التحقق الخاص بـ Google Search Console داخل content عند التجهيز -->
+  <meta name="google-site-verification" content="PASTE_GOOGLE_SEARCH_CONSOLE_VERIFICATION_CODE_HERE" />
+
+  <!-- بيانات منظمة JSON-LD لأرشفة جوجل -->
+  <script type="application/ld+json" id="seoStructuredData">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "عدن للعقارات - Aden Aqarat",
+      "url": "https://aden-aqar.github.io/aden-aqar/",
+      "inLanguage": "ar",
+      "description": "منصة عرض العقارات والسيارات في عدن"
+    }
+  </script>
+
   <style>
     :root {
       --primary: #14532d;
@@ -165,6 +187,14 @@
       gap: 8px;
       margin-bottom: 6px;
       flex-wrap: wrap;
+    }
+
+    .listing-title-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin: 4px 0;
     }
 
     .status-badge {
@@ -337,6 +367,15 @@
       border-radius: 10px;
       padding: 14px;
       margin-bottom: 14px;
+    }
+
+    .admin-token-box {
+      background: #eff6ff;
+      border: 1px solid #93c5fd;
+      border-radius: 10px;
+      padding: 14px;
+      margin-top: 12px;
+      margin-bottom: 12px;
     }
 
     .copy-toast {
@@ -586,17 +625,37 @@
         </div>
       </div>
 
+      <!-- قسم إدخال رمز GitHub Token ظاهر ومباشر داخل لوحة الأدمن -->
+      <div class="admin-token-box" id="adminTokenSectionBox">
+        <div style="font-weight:bold;color:#1e3a8a;margin-bottom:6px;">صفحة / قسم إدخال رمز GitHub Token (للمستودع aden-aqar/aden-aqar)</div>
+        <label for="adminGhTokenInput">رمز GitHub Token (لرفع الصور وتحديث listings.json)</label>
+        <input type="password" id="adminGhTokenInput" placeholder="ألصق رمز GitHub Token هنا (github_pat_... أو ghp_...)" autocomplete="off" />
+        <div class="row-flex" style="margin-bottom: 8px;">
+          <button type="button" class="btn-success" onclick="saveAdminGhToken()">حفظ التوكن</button>
+          <button type="button" class="btn-soft" onclick="toggleTokenVisibility()">إظهار / إخفاء</button>
+          <button type="button" class="btn-danger" onclick="clearAdminGhToken()">مسح التوكن يدوياً</button>
+        </div>
+        <div id="adminGhTokenStatus" style="font-size: 0.88rem; font-weight: bold;"></div>
+        <p style="font-size:0.8rem;color:#4b5563;margin-top:6px;">
+          ملاحظة عند ظهور Bad credentials (401): تأكد أن التوكن صحيح وغير منتهي وأن صلاحية Contents: Read and write مفعّلة على المستودع aden-aqar.
+        </p>
+      </div>
+
       <!-- قسم إضافة وتعديل العروض مباشرة داخل لوحة الأدمن -->
       <div class="admin-add-box" id="adminListingFormBox">
         <div style="font-weight:bold;color:#14532d;margin-bottom:10px;" id="adminFormTitle">إضافة عرض جديد من لوحة الأدمن (ويُحفظ في listings.json)</div>
         <form id="adminListingForm" onsubmit="handleSaveListing(event, 'admin')">
           <input type="hidden" id="adminEditListingId" />
 
-          <label for="adminItemTitle">نوع العرض</label>
-          <input type="text" id="adminItemTitle" placeholder="مثال: شقة سكنية أو سيارة صالون (بدون أرقام)" required />
+          <label for="adminItemDesc">خانة كتابة العروض (تحوّل الأرقام حتى 3 خانات إلى حروف، وتنقل الرقم إلى خانة الأرقام، واسم العرض إلى خانة اسم العرض، والموقع إلى خانة الموقع)</label>
+          <textarea id="adminItemDesc" rows="3" placeholder="اكتب أو الصق نص العرض هنا (مثال: شقة للبيع في كريتر رقم 771234567 بمبلغ 120 أو 25)..."></textarea>
+          <div id="adminConvertPreview" style="font-size:0.8rem;color:#14532d;font-weight:bold;margin-bottom:10px;"></div>
 
-          <label for="adminItemArea">المنطقة / الحي (يُمنع كتابة أي أرقام)</label>
-          <input type="text" id="adminItemArea" placeholder="مثال: كريتر - عدن (بدون أرقام)" required />
+          <label for="adminItemTitle">اسم العرض / نوع العرض</label>
+          <input type="text" id="adminItemTitle" placeholder="مثال: شقة سكنية أو سيارة صالون" required />
+
+          <label for="adminItemArea">الموقع / المنطقة / الحي</label>
+          <input type="text" id="adminItemArea" placeholder="مثال: كريتر - عدن" required />
 
           <label for="adminItemType">النوع (إيجار أو بيع أو أخرى)</label>
           <select id="adminItemType">
@@ -614,7 +673,7 @@
           <label for="adminItemPrice">المبلغ المعروض به</label>
           <input type="text" id="adminItemPrice" placeholder="مثال: 950,000 أو 4,500,000" required />
 
-          <label for="adminItemPhone">رقم المعلن (شرط أساسي - لا يظهر للمشاهدين إلا بعد القسم)</label>
+          <label for="adminItemPhone">خانة الأرقام / رقم المعلن (شرط أساسي - لا يظهر للمشاهدين إلا بعد القسم)</label>
           <input type="tel" id="adminItemPhone" placeholder="مثال: 771234567" required />
 
           <label for="adminItemImages">صور العقار أو السيارة (كل رابط أو مسار في سطر - يُسمح بالأرقام)</label>
@@ -629,9 +688,6 @@
             </div>
             <div id="adminUploadMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
           </div>
-
-          <label for="adminItemDesc">تفاصيل إضافية (يُستخلص الرقم والمبلغ تلقائياً عند اللصق وتُمسح الأرقام من التفاصيل)</label>
-          <textarea id="adminItemDesc" rows="3" placeholder="الصق نص المعروض هنا ليتم استخلاص الرقم والمبلغ تلقائياً ومسح الأرقام من التفاصيل..."></textarea>
 
           <div class="row-flex" style="justify-content: flex-end; margin-top: 8px;">
             <button type="submit" class="btn-success" id="adminSaveListingBtn">حفظ ونشر العرض (وتحديث listings.json)</button>
@@ -692,20 +748,6 @@
         <button type="button" class="btn-soft" onclick="resetAdminTicker()">استعادة النص الافتراضي</button>
       </div>
       <div id="adminTickerStatus" style="font-size: 0.88rem; font-weight: bold; margin-bottom: 12px;"></div>
-
-      <hr style="border: 0; border-top: 1px solid #e5e7eb; margin: 12px 0;" />
-
-      <label for="adminGhTokenInput">رمز GitHub Token (للمستودع aden-aqar/aden-aqar - لرفع الصور وتحديث listings.json)</label>
-      <input type="password" id="adminGhTokenInput" placeholder="ألصق رمز GitHub Token هنا (github_pat_... أو ghp_...)" autocomplete="off" />
-      <div class="row-flex" style="margin-bottom: 8px;">
-        <button type="button" class="btn-success" onclick="saveAdminGhToken()">حفظ التوكن</button>
-        <button type="button" class="btn-soft" onclick="toggleTokenVisibility()">إظهار / إخفاء</button>
-        <button type="button" class="btn-danger" onclick="clearAdminGhToken()">مسح التوكن يدوياً</button>
-      </div>
-      <div id="adminGhTokenStatus" style="font-size: 0.88rem; font-weight: bold;"></div>
-      <p style="font-size:0.8rem;color:#4b5563;margin-top:6px;">
-        ملاحظة عند ظهور Bad credentials (401): تأكد أن التوكن صحيح وغير منتهي وأن صلاحية Contents: Read and write مفعّلة على المستودع aden-aqar.
-      </p>
     </section>
 
     <section class="card">
@@ -724,6 +766,7 @@
         </div>
       </div>
     </section>
+
     <!-- إعلان ناتيف بنر (Adsterra Native Banner) في موقع مناسب قبل المعروضات -->
     <section class="ad-slot-card" aria-label="إعلان">
       <div class="ad-slot-label">إعلان</div>
@@ -1206,6 +1249,7 @@
       }
     }
   </script>
+
   <script>
     const OWNER_ID_STORAGE_KEY = "aden_aqar_owner_key_v1";
     const TICKER_STORAGE_KEY = "aden_aqar_custom_ticker_v1";
@@ -1214,13 +1258,82 @@
     const ENGAGEMENT_STORAGE_KEY = "aden_aqar_engagement_v1";
     const USER_LIKES_STORAGE_KEY = "aden_aqar_user_likes_v1";
     const OATH_STATS_STORAGE_KEY = "aden_aqar_oath_stats_v1";
-    const LISTINGS_PAGE_SIZE = 10;
+    const LISTINGS_PAGE_SIZE = 50;
 
     const revealedPhonesSession = {};
     const sessionViewedMap = {};
     const copyFeedbackMap = {};
     const expandedDetailsMap = {};
     let currentVisibleLimit = LISTINGS_PAGE_SIZE;
+
+    // تحويل رقم من 1 إلى 3 خانات فقط (0 إلى 999) إلى حروف عربية
+    function numberToArabicWordsUpTo3Digits(num) {
+      const n = Number(num);
+      if (!Number.isInteger(n) || n < 0 || n > 999) return null;
+      if (n === 0) return "صفر";
+
+      const ones = [
+        "", "واحد", "اثنان", "ثلاثة", "أربعة",
+        "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"
+      ];
+      const teens = [
+        "عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر",
+        "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"
+      ];
+      const tens = [
+        "", "", "عشرون", "ثلاثون", "أربعون",
+        "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"
+      ];
+      const hundreds = [
+        "", "مئة", "مئتان", "ثلاث مئة", "أربع مئة",
+        "خمس مئة", "ست مئة", "سبع مئة", "ثمان مئة", "تسع مئة"
+      ];
+
+      const h = Math.floor(n / 100);
+      const rem = n % 100;
+      const parts = [];
+
+      if (h > 0) {
+        parts.push(hundreds[h]);
+      }
+
+      if (rem > 0) {
+        if (rem < 10) {
+          parts.push(ones[rem]);
+        } else if (rem < 20) {
+          parts.push(teens[rem - 10]);
+        } else {
+          const u = rem % 10;
+          const t = Math.floor(rem / 10);
+          if (u > 0) {
+            parts.push(`${ones[u]} و${tens[t]}`);
+          } else {
+            parts.push(tens[t]);
+          }
+        }
+      }
+
+      return parts.join(" و");
+    }
+
+    // تحويل الأرقام المكونة من 1 إلى 3 خانات فقط داخل النص إلى حروف
+    function convertShortNumbersInTextToWords(rawText) {
+      const normalized = normalizeArabicDigits(String(rawText || ""));
+      const convertedList = [];
+
+      const resultText = normalized.replace(/(?<!\d)(\d+)(?!\d)/g, match => {
+        if (match.length <= 3) {
+          const words = numberToArabicWordsUpTo3Digits(Number(match));
+          if (words) {
+            convertedList.push(`${match} ← ${words}`);
+            return words;
+          }
+        }
+        return match;
+      });
+
+      return { text: resultText, convertedList };
+    }
 
     function setJsonSyncStatus(text, isError = false) {
       const el = document.getElementById("jsonSyncStatusBar");
@@ -1309,7 +1422,7 @@
         .trim();
     }
 
-    function extractFromDescriptionText(rawText) {
+    function extractFromDescriptionText(rawText, convertShortNumsToWords = false) {
       const normalized = normalizeArabicDigits(String(rawText || ""));
       let extractedPhone = "";
       let extractedPrice = "";
@@ -1377,6 +1490,13 @@
         }
       }
 
+      let convertedList = [];
+      if (convertShortNumsToWords) {
+        const conv = convertShortNumbersInTextToWords(cleanedDesc);
+        cleanedDesc = conv.text;
+        convertedList = conv.convertedList;
+      }
+
       cleanedDesc = cleanedDesc
         .replace(/[0-9٠-٩]+/g, " ")
         .replace(/(\bالمساحه|\bالمساحة)\s+(في|x|\*)\s*/gi, " ")
@@ -1393,21 +1513,24 @@
         type: extractedType,
         title: extractedTitle,
         area: extractedArea,
-        cleanedDesc
+        cleanedDesc,
+        convertedList
       };
     }
 
     function runAutoExtractFromDesc(source = "modal") {
       const isAdmin = source === "admin";
       const descEl = document.getElementById(isAdmin ? "adminItemDesc" : "itemDesc");
+      const previewEl = isAdmin ? document.getElementById("adminConvertPreview") : null;
       if (!descEl) return;
 
       const currentDesc = descEl.value;
       if (!currentDesc || !/[0-9٠-٩]/.test(currentDesc)) {
+        if (previewEl) previewEl.textContent = "";
         return;
       }
 
-      const result = extractFromDescriptionText(currentDesc);
+      const result = extractFromDescriptionText(currentDesc, isAdmin);
       const phoneEl = document.getElementById(isAdmin ? "adminItemPhone" : "itemPhone");
       const priceEl = document.getElementById(isAdmin ? "adminItemPrice" : "itemPrice");
       const typeEl = document.getElementById(isAdmin ? "adminItemType" : "itemType");
@@ -1431,6 +1554,11 @@
       }
 
       descEl.value = result.cleanedDesc;
+      if (previewEl && result.convertedList && result.convertedList.length) {
+        previewEl.textContent = `تم تحويل الأرقام (حتى 3 خانات) إلى حروف: ${result.convertedList.join(" | ")}`;
+      } else if (previewEl) {
+        previewEl.textContent = "";
+      }
     }
 
     function ensureSerialNumbers(list, persist = true) {
@@ -1920,6 +2048,34 @@
       }
     }
 
+    function updateSeoStructuredData(listings) {
+      const schemaEl = document.getElementById("seoStructuredData");
+      if (!schemaEl || !Array.isArray(listings)) return;
+
+      const itemListElements = listings.slice(0, 20).map((item, idx) => ({
+        "@type": "ListItem",
+        "position": idx + 1,
+        "name": item.title || "معروض عقاري / مركبة",
+        "url": buildListingShareLink(item.id)
+      }));
+
+      const data = {
+        "@context": "https://schema.org",
+        "@type": "WebSite",
+        "name": "عدن للعقارات - Aden Aqarat",
+        "url": "https://aden-aqar.github.io/aden-aqar/",
+        "inLanguage": "ar",
+        "description": "منصة عرض العقارات والسيارات في عدن",
+        "mainEntity": {
+          "@type": "ItemList",
+          "numberOfItems": listings.length,
+          "itemListElement": itemListElements
+        }
+      };
+
+      schemaEl.textContent = JSON.stringify(data);
+    }
+
     function encodeUtf8Base64(str) {
       const bytes = new TextEncoder().encode(str);
       let bin = "";
@@ -2013,6 +2169,7 @@
 
         const merged = ensureSerialNumbers(pendingLocalOnly.concat(remoteData), false);
         saveListingsToLocalOnly(merged);
+        currentVisibleLimit = Math.max(LISTINGS_PAGE_SIZE, merged.length);
         renderListings();
         if (isAdminLoggedIn) renderAdminStats();
         setJsonSyncStatus(`متزامن مع listings.json (${remoteData.length} معروض في الملف).`);
@@ -2125,6 +2282,8 @@
 
     function renderListings() {
       const all = loadListings();
+      updateSeoStructuredData(all);
+
       const rawQ = String((document.getElementById("searchInput") || {}).value || "").trim().toLowerCase();
       const q = normalizeArabicDigits(rawQ);
       const t = String((document.getElementById("typeFilter") || {}).value || "").trim();
@@ -2201,7 +2360,8 @@
           ? `<div class="phone-reveal-box">رقم المعلن: ${escapeHtml(revealedPhonesSession[String(item.id)])}</div>`
           : `<button type="button" class="btn-success" style="width:100%;margin:8px 0;" onclick="openOathModal('${escapeHtml(item.id)}')">اضغط لمعرفة الرقم</button>`;
 
-        const ownerIconBtn = canEdit
+        // أيقونة التحكم بالحالة في شريط العنوان
+        const titleStatusControlBtn = canEdit
           ? `<button type="button"
               class="owner-status-icon-btn ${available ? "is-available" : "is-unavailable"}"
               title="${available ? "تحويل الإعلان إلى غير متوفر" : "تحويل الإعلان إلى متوفر"}"
@@ -2248,9 +2408,11 @@
                     <span class="status-badge ${statusClass}">${available ? "✅" : "⛔"} ${statusLabel}</span>
                     <span class="listing-date-tag">🕒 ${escapeHtml(itemDateTime)}</span>
                   </div>
-                  ${ownerIconBtn}
                 </div>
-                <h3 style="font-size:1.02rem;color:#111827;">${escapeHtml(item.title)}</h3>
+                <div class="listing-title-bar">
+                  <h3 style="font-size:1.02rem;color:#111827;">${escapeHtml(item.title)}</h3>
+                  ${titleStatusControlBtn}
+                </div>
                 <div class="listing-meta">${escapeHtml(item.area)} — النوع: <strong>${escapeHtml(item.type)}</strong></div>
                 <div class="listing-price">المبلغ: ${escapeHtml(item.price)}</div>
                 <p style="font-size:0.88rem;color:#374151;margin-bottom:4px;">${escapeHtml(previewDesc)}</p>
@@ -2291,9 +2453,11 @@
       const titleEl = document.getElementById("adminFormTitle");
       const msgEl = document.getElementById("adminFormMsg");
       const upMsgEl = document.getElementById("adminUploadMsg");
+      const convPreviewEl = document.getElementById("adminConvertPreview");
       if (titleEl) titleEl.textContent = "إضافة عرض جديد من لوحة الأدمن (ويُحفظ في listings.json)";
       if (msgEl) msgEl.textContent = "";
       if (upMsgEl) upMsgEl.textContent = "";
+      if (convPreviewEl) convPreviewEl.textContent = "";
       document.getElementById("adminEditListingId").value = "";
       document.getElementById("adminItemTitle").value = "";
       document.getElementById("adminItemArea").value = "";
@@ -2314,7 +2478,6 @@
         return;
       }
 
-      // إذا كان الأدمن مسجلاً دخوله ولوحة الأدمن مفتوحة عند التعديل، نعبئ نموذج الأدمن مباشرة أيضاً
       if (editId && isAdminLoggedIn) {
         const panel = document.getElementById("adminPanel");
         if (panel && !panel.classList.contains("hidden")) {
@@ -2398,7 +2561,7 @@
       let desc = descEl ? descEl.value.trim() : "";
 
       if (desc && hasAnyDigit(desc)) {
-        const extracted = extractFromDescriptionText(desc);
+        const extracted = extractFromDescriptionText(desc, isAdmin);
         if (!phone && extracted.phone) phone = extracted.phone;
         if (!price && extracted.price) price = extracted.price;
         if (!title && extracted.title) title = stripAllDigits(extracted.title);
