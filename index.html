@@ -1338,7 +1338,6 @@
       afterMoreAdsMounted = true;
       wrapper.classList.remove("hidden");
 
-      // 1) إعلان ناتيف بنر
       const nativeDiv = document.createElement("div");
       nativeDiv.id = NATIVE_AD_CONTAINER_ID;
       const nativeScript = document.createElement("script");
@@ -1349,7 +1348,6 @@
       nativeMount.appendChild(nativeScript);
       nativeMount.appendChild(nativeDiv);
 
-      // 2) بنر 300x250
       const bannerConfigScript = document.createElement("script");
       bannerConfigScript.textContent = `
         atOptions = {
@@ -1366,7 +1364,6 @@
       bannerMount.appendChild(bannerConfigScript);
       bannerMount.appendChild(bannerScript);
 
-      // 3) سوشل بنر
       const socialScript = document.createElement("script");
       socialScript.setAttribute("data-cfasync", "false");
       socialScript.src = SOCIAL_BAR_SCRIPT_SRC;
@@ -1561,6 +1558,18 @@
         .replace(/[0-9]/g, "")
         .replace(/[ \t]+/g, " ")
         .replace(/\n{3,}/g, "\n\n")
+        .trim();
+    }
+
+    // توحيد النصوص للمقارنة ومنع تكرار المعروضات
+    function normalizeForDuplicateCheck(str) {
+      return normalizeArabicDigits(String(str || ""))
+        .toLowerCase()
+        .replace(/[أإآ]/g, "ا")
+        .replace(/ى/g, "ي")
+        .replace(/ة/g, "ه")
+        .replace(/[^\u0600-\u06FFa-z0-9]+/g, " ")
+        .replace(/\s+/g, " ")
         .trim();
     }
 
@@ -2757,6 +2766,66 @@
       if (modal) modal.style.display = "none";
     }
 
+    // فحص تكرار المعروضات وإرجاع المعروض المطابق ورقمه التسلسلي
+    function findDuplicateListing(list, candidate, ignoreId = "") {
+      if (!Array.isArray(list)) return null;
+
+      const candTitle = normalizeForDuplicateCheck(candidate.title);
+      const candArea = normalizeForDuplicateCheck(candidate.area);
+      const candType = normalizeForDuplicateCheck(candidate.type);
+      const candPriceDigits = normalizeArabicDigits(candidate.price || "").replace(/[^\d]/g, "");
+      const candPhoneDigits = normalizeArabicDigits(candidate.phone || "").replace(/\D/g, "");
+      const candDesc = normalizeForDuplicateCheck(candidate.desc);
+      const candImgs = (Array.isArray(candidate.images) ? candidate.images : [])
+        .map(u => String(u || "").trim().split("?")[0].toLowerCase())
+        .filter(Boolean)
+        .sort()
+        .join("|");
+
+      for (const existing of list) {
+        if (!existing) continue;
+        if (ignoreId && String(existing.id) === String(ignoreId)) continue;
+
+        const exTitle = normalizeForDuplicateCheck(existing.title);
+        const exArea = normalizeForDuplicateCheck(existing.area);
+        const exType = normalizeForDuplicateCheck(existing.type);
+        const exPriceDigits = normalizeArabicDigits(existing.price || "").replace(/[^\d]/g, "");
+        const exPhoneDigits = normalizeArabicDigits(existing.phone || "").replace(/\D/g, "");
+        const exDesc = normalizeForDuplicateCheck(existing.desc);
+        const exImgs = (Array.isArray(existing.images) ? existing.images : [])
+          .map(u => String(u || "").trim().split("?")[0].toLowerCase())
+          .filter(Boolean)
+          .sort()
+          .join("|");
+
+        const sameCoreOffer =
+          candTitle &&
+          exTitle === candTitle &&
+          exArea === candArea &&
+          exType === candType &&
+          ((candPriceDigits && exPriceDigits === candPriceDigits) || (!candPriceDigits && !exPriceDigits)) &&
+          ((candPhoneDigits && exPhoneDigits === candPhoneDigits) || (!candPhoneDigits && !exPhoneDigits));
+
+        const sameDescAndPhone =
+          candDesc &&
+          candDesc.length >= 12 &&
+          exDesc === candDesc &&
+          ((candPhoneDigits && exPhoneDigits === candPhoneDigits) || exTitle === candTitle);
+
+        const sameImagesAndPhone =
+          candImgs &&
+          exImgs === candImgs &&
+          candPhoneDigits &&
+          exPhoneDigits === candPhoneDigits;
+
+        if (sameCoreOffer || sameDescAndPhone || sameImagesAndPhone) {
+          return existing;
+        }
+      }
+
+      return null;
+    }
+
     async function handleSaveListing(event, source = "modal") {
       event.preventDefault();
       const isAdmin = source === "admin";
@@ -2832,6 +2901,25 @@
       }
 
       const list = ensureSerialNumbers(loadListings(), false);
+
+      // منع إرسال المعروض المكرر وتوضيح أنه مكرر وإظهار رقمه التسلسلي
+      const duplicateItem = findDuplicateListing(
+        list,
+        { title, area, type, price, phone, images, desc },
+        editId
+      );
+      if (duplicateItem) {
+        const dupSerial = duplicateItem.serialNumber || "-";
+        const dupTitle = duplicateItem.title || "معروض سابق";
+        const duplicateMessage = `تنبيه: هذا المعروض مكرر وموجود مسبقاً برقم تسلسلي (#${dupSerial}) بعنوان (${dupTitle}). تم منع إرساله لتجنب التكرار.`;
+        if (formMsg) {
+          formMsg.style.color = "#b91c1c";
+          formMsg.textContent = duplicateMessage;
+        }
+        alert(duplicateMessage);
+        return;
+      }
+
       const myOwnerKey = getOrCreateOwnerKey();
       const nowFormatted = formatNowDateTimeArabic();
       let commitMsg = "Add listing to listings.json";
