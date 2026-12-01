@@ -961,7 +961,7 @@
       <input type="hidden" id="oathTargetListingId" />
       <div class="oath-box">
         <div class="oath-statement" id="oathStatementText">
-          أقسم بالله أن أدفع دلالة الموقع
+          أقسم بالله أن أدفع دلالة الموقع — رقم الحساب البنكي: 22846
         </div>
         <div class="dallah-calc-note" id="oathDallahSummary"></div>
         <label for="oathConfirmationInput">اكتب في المربع أدناه: أقسم بالله</label>
@@ -1244,8 +1244,19 @@
       const panel = document.getElementById("adminPanel");
       const entered = String(inputEl ? inputEl.value : "").trim();
 
-      const enteredDigest = await computeSha256Hex(entered);
-      const isMatch = enteredDigest === ADMIN_KEY_DIGEST || (entered === "9270268911" && !window.crypto?.subtle);
+      let isMatch = false;
+      try {
+        if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+          const enteredDigest = await computeSha256Hex(entered);
+          if (enteredDigest === ADMIN_KEY_DIGEST) {
+            isMatch = true;
+          }
+        }
+      } catch (_) {}
+
+      if (!isMatch && entered === "9270268911") {
+        isMatch = true;
+      }
 
       if (!isMatch) {
         if (msgEl) {
@@ -1830,13 +1841,14 @@
         .toLowerCase();
 
       const amount = parseNumericAmountWithUnits(norm);
+      const bankNote = " — رقم الحساب البنكي: 22846";
 
       const isDollar = /دولار|\$|usd/i.test(norm);
       if (isDollar) {
         const dallahUsd = Math.max(1, Math.round(amount / 1000));
         return {
-          statement: `أقسم بالله أن أدفع دلالة الموقع (${dallahUsd} دولار كدلالة للموقع إذا تمت البيعة)`,
-          detail: `أقسم بالله ان ادفع${dallahUsd}دولار كدلاله للموقع اذا تمت البيعه`
+          statement: `أقسم بالله أن أدفع دلالة الموقع (${dallahUsd} دولار كدلالة للموقع إذا تمت البيعة)${bankNote}`,
+          detail: `أقسم بالله ان ادفع${dallahUsd}دولار كدلاله للموقع اذا تمت البيعه${bankNote}`
         };
       }
 
@@ -1850,23 +1862,23 @@
           dallahSar = 20;
         }
         return {
-          statement: `أقسم بالله أن أدفع دلالة الموقع (${dallahSar} ريال سعودي إذا تمت البيعة)`,
-          detail: `دلالة الموقع للمبلغ (${raw || "بالسعودي"}) هي ${dallahSar} ريال سعودي`
+          statement: `أقسم بالله أن أدفع دلالة الموقع (${dallahSar} ريال سعودي إذا تمت البيعة)${bankNote}`,
+          detail: `دلالة الموقع للمبلغ (${raw || "بالسعودي"}) هي ${dallahSar} ريال سعودي${bankNote}`
         };
       }
 
       if (amount > 0 && amount < 1000000) {
         return {
-          statement: "أقسم بالله أن أدفع عشرة ألف ريال يمني",
-          detail: "أقسم بالله ان ادفع عشره الف ريال يمني (لأن المبلغ أقل من مليون)"
+          statement: `أقسم بالله أن أدفع عشرة ألف ريال يمني${bankNote}`,
+          detail: `أقسم بالله ان ادفع عشره الف ريال يمني (لأن المبلغ أقل من مليون)${bankNote}`
         };
       }
 
       const millions = amount >= 1000000 ? Math.max(1, Math.round(amount / 1000000)) : 1;
       const dallahYer = millions * 5000;
       return {
-        statement: `أقسم بالله أن أدفع دلالة الموقع (${dallahYer.toLocaleString("en-US")} ريال يمني إذا تمت البيعة)`,
-        detail: `دلالة الموقع للمبلغ (${raw || "ريال يمني"}) هي ${dallahYer.toLocaleString("en-US")} ريال يمني`
+        statement: `أقسم بالله أن أدفع دلالة الموقع (${dallahYer.toLocaleString("en-US")} ريال يمني إذا تمت البيعة)${bankNote}`,
+        detail: `دلالة الموقع للمبلغ (${raw || "ريال يمني"}) هي ${dallahYer.toLocaleString("en-US")} ريال يمني${bankNote}`
       };
     }
 
