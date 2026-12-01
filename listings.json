@@ -1,5 +1,22 @@
 [
   {
+    "id": "item-1796120439010",
+    "serialNumber": 148,
+    "ownerKey": "owner-1795801439279-mkxoq4oz",
+    "createdAt": "٠١‏/١٢‏/٢٠٢٦ - ٠١:٢٠ م",
+    "title": "شقة بيع",
+    "area": "المعلا",
+    "type": "بيع",
+    "saleStatus": "متوفر",
+    "price": "75 الف دولار",
+    "phone": "777248816",
+    "images": [
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796120417709-1-aqar.jpg",
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796120435244-1-aqar.jpg"
+    ],
+    "desc": "شقة لوكس في المعلا ( المشروع السعودي ) حي راقي وهادئ\nالدور الثاني بدون الارضي\nتتكون من : ثلاث غرف وحمام ومطبخ وصالة وبلكونتين"
+  },
+  {
     "id": "item-1796119848362",
     "serialNumber": 147,
     "ownerKey": "owner-1795801439279-mkxoq4oz",
