@@ -845,7 +845,6 @@
       </div>
       <div id="adminTickerStatus" style="font-size: 0.88rem; font-weight: bold; margin-bottom: 12px;"></div>
     </section>
-
     <section class="card">
       <div class="card-title">البحث عن عقار أو سيارة (بالرقم التسلسلي أو بنوع المعروض)</div>
       <div class="row-flex">
@@ -976,8 +975,8 @@
     </div>
   </div>
   <script>
-    // مقارنة بصمة الباسورد (SHA-256) بدلاً من كتابة الباسورد كنص صريح في الكود
-    const ADMIN_KEY_DIGEST = "b7cf5b726f377bfbb6e246141a0d7889f72767b587098ea4c17a7a422bdff37b";
+    // مقارنة بصمة الباسورد (SHA-256) للرقم 9270268911 بدلاً من كتابته كنص صريح في الكود
+    const ADMIN_KEY_DIGEST = "2651f2d9cb3fc4284e7f4818e4661090c6f333a27a8202c5048b99984fb2f00f";
 
     // إعدادات المستودع والصفحة الخاصة بـ aden-aqar
     const GH_ACCOUNT = "aden-aqar";
@@ -1064,7 +1063,6 @@
         return;
       }
 
-      // إذا كان المدخل رابط صورة مباشر
       if (/^https?:\/\/\S+\.(png|jpe?g|webp|gif)(\?\S*)?$/i.test(code)) {
         const img = document.createElement("img");
         img.src = code;
@@ -1073,7 +1071,6 @@
         return;
       }
 
-      // إذا كان المدخل كود HTML أو Script أو نص
       const temp = document.createElement("div");
       temp.innerHTML = code;
 
@@ -1538,7 +1535,6 @@
       }
     }
   </script>
-
   <script>
     const OWNER_ID_STORAGE_KEY = "aden_aqar_owner_key_v1";
     const TICKER_STORAGE_KEY = "aden_aqar_custom_ticker_v1";
@@ -1798,7 +1794,6 @@
         .trim();
     }
 
-    // توحيد النصوص للمقارنة ومنع تكرار المعروضات
     function normalizeForDuplicateCheck(str) {
       return normalizeArabicDigits(String(str || ""))
         .toLowerCase()
@@ -1810,7 +1805,6 @@
         .trim();
     }
 
-    // حساب قيمة المبلغ الرقمية مع مراعاة "ألف" و"مليون"
     function parseNumericAmountWithUnits(rawPriceText) {
       const norm = normalizeArabicDigits(String(rawPriceText || "")).toLowerCase();
       const numMatch = norm.match(/(\d+(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)/);
@@ -1827,7 +1821,6 @@
       return baseNum;
     }
 
-    // حساب دلالة الموقع وبناء رسالة القسم المطلوبة للمشاهد
     function buildOathAndDallahMessage(priceText) {
       const raw = String(priceText || "").trim();
       const norm = normalizeArabicDigits(raw)
@@ -1838,7 +1831,6 @@
 
       const amount = parseNumericAmountWithUnits(norm);
 
-      // 1) إذا كان المبلغ بالدولار: عن كل 1000 دولار = 1 دولار (مثال 50,000 دولار => 50 دولار)
       const isDollar = /دولار|\$|usd/i.test(norm);
       if (isDollar) {
         const dallahUsd = Math.max(1, Math.round(amount / 1000));
@@ -1848,8 +1840,6 @@
         };
       }
 
-      // 2) إذا كان المبلغ بالسعودي (بما في ذلك كتابة "س" أو "سعودي")
-      // عن كل 1000 سعودي = 4 ريال سعودي، وإذا أقل من 1000 سعودي (مثل 800 أو 500 أو 500 س) = 20 ريال سعودي
       const hasSaudiWord = /سعودي|ريال\s*سعودي|ر\.س|sar/i.test(norm);
       const hasStandaloneS = /(?:^|[\s\d٠-٩\-])س(?:$|[\s\.\,\!؛:،])/i.test(norm);
       if (hasSaudiWord || hasStandaloneS) {
@@ -1865,7 +1855,6 @@
         };
       }
 
-      // 3) إذا كان المبلغ أقل من مليون (بالريال اليمني أو رقم عادي أقل من 1,000,000)
       if (amount > 0 && amount < 1000000) {
         return {
           statement: "أقسم بالله أن أدفع عشرة ألف ريال يمني",
@@ -1873,7 +1862,6 @@
         };
       }
 
-      // للمبالغ مليون فأكثر بالريال اليمني: 5,000 ريال يمني لكل مليون
       const millions = amount >= 1000000 ? Math.max(1, Math.round(amount / 1000000)) : 1;
       const dallahYer = millions * 5000;
       return {
@@ -2117,8 +2105,7 @@
         } catch (_) {}
       }
     }
-  </script>
-  <script>
+
     function loadEngagementMap() {
       try {
         const raw = localStorage.getItem(ENGAGEMENT_STORAGE_KEY);
@@ -2519,9 +2506,7 @@
         hijriEl.textContent = `الهجري: ${hijriStr}`;
       }
     }
-  </script>
 
-  <script>
     const DEFAULT_LISTINGS = [
       {
         id: "sample-1",
@@ -3088,7 +3073,6 @@
       if (modal) modal.style.display = "none";
     }
 
-    // فحص تكرار المعروضات وإرجاع المعروض المطابق ورقمه التسلسلي
     function findDuplicateListing(list, candidate, ignoreId = "") {
       if (!Array.isArray(list)) return null;
 
@@ -3224,7 +3208,6 @@
 
       const list = ensureSerialNumbers(loadListings(), false);
 
-      // منع إرسال المعروض المكرر وتوضيح أنه مكرر وإظهار رقمه التسلسلي
       const duplicateItem = findDuplicateListing(
         list,
         { title, area, type, price, phone, images, desc },
