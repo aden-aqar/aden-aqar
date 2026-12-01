@@ -429,6 +429,55 @@
       margin-bottom: 12px;
     }
 
+    .admin-messages-box {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 14px;
+    }
+
+    .viewer-msg-item {
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px;
+      margin-bottom: 10px;
+    }
+
+    .viewer-msg-meta {
+      font-size: 0.8rem;
+      color: #475569;
+      margin-bottom: 6px;
+      font-weight: bold;
+    }
+
+    .viewer-msg-body {
+      font-size: 0.9rem;
+      color: #0f172a;
+      margin-bottom: 8px;
+      white-space: pre-wrap;
+    }
+
+    .admin-reply-display {
+      background: #ecfdf5;
+      border: 1px solid #86efac;
+      color: #14532d;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.86rem;
+      margin-bottom: 8px;
+      font-weight: bold;
+    }
+
+    .viewer-replies-box {
+      margin-top: 12px;
+      background: #f0fdf4;
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 12px;
+    }
+
     .copy-toast {
       font-size: 0.78rem;
       color: #14532d;
@@ -682,6 +731,7 @@
         </div>
         <div class="row-flex">
           <button type="button" class="btn-soft" id="toggleAdminBtn" onclick="toggleAdminPanel()">إدارة وتعديل (أدمن)</button>
+          <button type="button" class="btn-soft" onclick="openContactPageModal()">مراسلة الصفحة</button>
           <button type="button" class="btn-primary" onclick="openModal()">إضافة معروض جديد</button>
         </div>
       </div>
@@ -702,7 +752,13 @@
         </div>
       </div>
 
-      <!-- قسم التحكم بلوحة إعلانات 300x250 في أعلى الصفحة تحت الشريط الإخباري -->
+      <!-- قسم رسائل المشاهدين والرد عليها من لوحة الأدمن -->
+      <div class="admin-messages-box" id="adminViewerMessagesBox">
+        <div style="font-weight:bold;color:#0f172a;margin-bottom:8px;">رسائل المشاهدين والرد عليها من لوحة الأدمن</div>
+        <div id="adminViewerMessagesList"></div>
+      </div>
+
+      <!-- قسم التحكم بلوحة إعلانات 300x250 في أعلى الصفحة تحت الشريط الإخباري (مع تحميل الإعلان من الهاتف) -->
       <div class="admin-top-ad-box" id="adminTopAdControlBox">
         <div style="font-weight:bold;color:#854d0e;margin-bottom:6px;">التحكم بلوحة الإعلانات (300×250) تحت الشريط الإخباري</div>
         <label for="adminTopAdEnabledSelect">حالة عرض اللوحة الإعلانية العلوية</label>
@@ -713,6 +769,16 @@
 
         <label for="adminTopAdCodeInput">كود الإعلان (HTML / Script) أو رابط صورة / رابط إعلان (300×250)</label>
         <textarea id="adminTopAdCodeInput" rows="3" placeholder="الصق كود الإعلان أو رابط صورة/إعلان بحجم 300x250 هنا..."></textarea>
+
+        <div class="upload-box" style="background:#fffbeb;border-color:#eab308;margin-bottom:10px;">
+          <label for="adminTopAdFileUpload">تحميل صورة الإعلان (300×250) مباشرة من الهاتف إلى مستودع aden-aqar:</label>
+          <input type="file" id="adminTopAdFileUpload" accept="image/*" />
+          <div class="row-flex">
+            <button type="button" class="btn-primary" id="adminTopAdUploadBtn" onclick="uploadTopAdImageFromPhone()">تحميل صورة الإعلان من الهاتف</button>
+            <button type="button" class="btn-danger" id="adminTopAdCancelUploadBtn" onclick="cancelImageUpload()" disabled>إيقاف التحميل</button>
+          </div>
+          <div id="adminTopAdUploadMsg" style="margin-top: 8px; font-size: 0.86rem; font-weight: bold;"></div>
+        </div>
 
         <div class="row-flex">
           <button type="button" class="btn-success" onclick="saveAdminTopAdConfig()">حفظ وتطبيق إعلان 300×250</button>
@@ -954,6 +1020,37 @@
     </div>
   </div>
 
+  <!-- نافذة مراسلة الصفحة وعرض ردود الإدارة على المشاهد -->
+  <div class="modal-backdrop" id="contactPageModal">
+    <div class="modal-box">
+      <div class="card-title">مراسلة الصفحة</div>
+      <form id="contactPageForm" onsubmit="handleSubmitViewerMessage(event)">
+        <label for="viewerMsgName">الاسم</label>
+        <input type="text" id="viewerMsgName" placeholder="اكتب اسمك..." required />
+
+        <label for="viewerMsgPhone">رقم الهاتف / التواصل (لمتابعة رد الإدارة)</label>
+        <input type="tel" id="viewerMsgPhone" placeholder="مثال: 771234567" required />
+
+        <label for="viewerMsgListingRef">رقم المعروض أو الموضوع (اختياري)</label>
+        <input type="text" id="viewerMsgListingRef" placeholder="مثال: #1 أو استفسار عن عرض" />
+
+        <label for="viewerMsgText">نص الرسالة</label>
+        <textarea id="viewerMsgText" rows="3" placeholder="اكتب رسالتك أو استفسارك لإدارة الصفحة..." required></textarea>
+
+        <div class="row-flex" style="justify-content: flex-end; margin-top: 6px;">
+          <button type="submit" class="btn-success">إرسال الرسالة</button>
+          <button type="button" class="btn-secondary" onclick="closeContactPageModal()">إغلاق</button>
+        </div>
+        <div id="viewerMsgStatus" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+      </form>
+
+      <div class="viewer-replies-box" id="viewerRepliesSection">
+        <div style="font-weight:bold;color:#14532d;margin-bottom:6px;">ردود الإدارة على المشاهدين</div>
+        <div id="viewerRepliesList"></div>
+      </div>
+    </div>
+  </div>
+
   <!-- نافذة القسم لإظهار رقم المعلن مع حساب دلالة الموقع تلقائياً -->
   <div class="modal-backdrop" id="oathModal">
     <div class="modal-box">
@@ -961,7 +1058,7 @@
       <input type="hidden" id="oathTargetListingId" />
       <div class="oath-box">
         <div class="oath-statement" id="oathStatementText">
-          أقسم بالله أن أدفع دلالة الموقع — رقم الحساب البنكي: 22846
+          أقسم بالله أن أدفع دلالة الموقع — رقم الحساب البنكي: 22846 - بنك عدن الأول
         </div>
         <div class="dallah-calc-note" id="oathDallahSummary"></div>
         <label for="oathConfirmationInput">اكتب في المربع أدناه: أقسم بالله</label>
@@ -986,6 +1083,7 @@
     const GH_LISTINGS_FILE = "listings.json";
     const GH_TOKEN_STORAGE = "aden_aqar_gh_token_persistent_v1";
     const TOP_AD_300X250_STORAGE_KEY = "aden_aqar_top_ad_300x250_v1";
+    const VIEWER_MESSAGES_STORAGE_KEY = "aden_aqar_viewer_messages_v1";
 
     // إعدادات ضغط الصور وحد العروض (أكثر من 1000 يحذف أقدم 100)
     const MAX_IMAGE_WIDTH = 1024;
@@ -1018,6 +1116,167 @@
       h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
       h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
       return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
+    }
+
+    function loadViewerMessages() {
+      try {
+        const raw = localStorage.getItem(VIEWER_MESSAGES_STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : [];
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function saveViewerMessages(messages) {
+      try {
+        localStorage.setItem(VIEWER_MESSAGES_STORAGE_KEY, JSON.stringify(Array.isArray(messages) ? messages : []));
+      } catch (_) {}
+    }
+
+    function openContactPageModal() {
+      const modal = document.getElementById("contactPageModal");
+      const statusEl = document.getElementById("viewerMsgStatus");
+      if (statusEl) statusEl.textContent = "";
+      renderViewerRepliesSection();
+      if (modal) modal.style.display = "flex";
+    }
+
+    function closeContactPageModal() {
+      const modal = document.getElementById("contactPageModal");
+      if (modal) modal.style.display = "none";
+    }
+
+    function handleSubmitViewerMessage(event) {
+      event.preventDefault();
+      const nameEl = document.getElementById("viewerMsgName");
+      const phoneEl = document.getElementById("viewerMsgPhone");
+      const refEl = document.getElementById("viewerMsgListingRef");
+      const textEl = document.getElementById("viewerMsgText");
+      const statusEl = document.getElementById("viewerMsgStatus");
+
+      const senderName = String(nameEl ? nameEl.value : "").trim();
+      const senderPhone = String(phoneEl ? phoneEl.value : "").trim();
+      const listingRef = String(refEl ? refEl.value : "").trim();
+      const messageText = String(textEl ? textEl.value : "").trim();
+
+      if (!senderName || !senderPhone || !messageText) {
+        if (statusEl) {
+          statusEl.style.color = "#c62828";
+          statusEl.textContent = "يرجى إدخال الاسم ورقم الهاتف ونص الرسالة.";
+        }
+        return;
+      }
+
+      const msgs = loadViewerMessages();
+      const nowStr = typeof formatNowDateTimeArabic === "function" ? formatNowDateTimeArabic() : new Date().toLocaleString();
+      msgs.unshift({
+        id: "msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7),
+        senderName,
+        senderPhone,
+        listingRef,
+        messageText,
+        createdAt: nowStr,
+        adminReply: "",
+        repliedAt: ""
+      });
+
+      saveViewerMessages(msgs);
+      if (textEl) textEl.value = "";
+      if (refEl) refEl.value = "";
+
+      if (statusEl) {
+        statusEl.style.color = "#14532d";
+        statusEl.textContent = "تم إرسال رسالتك إلى الإدارة بنجاح، وسيظهر رد الإدارة هنا بعد الرد عليه.";
+      }
+
+      renderViewerRepliesSection();
+      if (isAdminLoggedIn) {
+        renderAdminViewerMessages();
+      }
+    }
+
+    function renderViewerRepliesSection() {
+      const container = document.getElementById("viewerRepliesList");
+      if (!container) return;
+
+      const msgs = loadViewerMessages().filter(m => m && String(m.adminReply || "").trim());
+      if (!msgs.length) {
+        container.innerHTML = `<div style="font-size:0.84rem;color:#4b5563;">لا توجد ردود من الإدارة حتى الآن.</div>`;
+        return;
+      }
+
+      container.innerHTML = msgs.slice(0, 15).map(m => `
+        <div class="viewer-msg-item" style="margin-bottom:8px;">
+          <div class="viewer-msg-meta">
+            المشاهد: ${escapeHtml(m.senderName || "مشاهد")} ${m.listingRef ? `(${escapeHtml(m.listingRef)})` : ""} — ${escapeHtml(m.createdAt || "")}
+          </div>
+          <div class="viewer-msg-body">رسالتك: ${escapeHtml(m.messageText || "")}</div>
+          <div class="admin-reply-display">
+            رد الإدارة (${escapeHtml(m.repliedAt || "")}): ${escapeHtml(m.adminReply)}
+          </div>
+        </div>
+      `).join("");
+    }
+
+    function renderAdminViewerMessages() {
+      const container = document.getElementById("adminViewerMessagesList");
+      if (!container) return;
+
+      const msgs = loadViewerMessages();
+      if (!msgs.length) {
+        container.innerHTML = `<div style="font-size:0.85rem;color:#475569;">لا توجد رسائل واردة من المشاهدين حالياً.</div>`;
+        return;
+      }
+
+      container.innerHTML = msgs.map(m => {
+        const safeId = escapeHtml(String(m.id || ""));
+        const existingReply = String(m.adminReply || "").trim();
+        return `
+          <div class="viewer-msg-item">
+            <div class="viewer-msg-meta">
+              من: ${escapeHtml(m.senderName || "مشاهد")} | هاتف: ${escapeHtml(m.senderPhone || "-")}
+              ${m.listingRef ? ` | مرجع: ${escapeHtml(m.listingRef)}` : ""}
+              | ${escapeHtml(m.createdAt || "")}
+            </div>
+            <div class="viewer-msg-body">${escapeHtml(m.messageText || "")}</div>
+            ${existingReply ? `<div class="admin-reply-display">الرد الحالي (${escapeHtml(m.repliedAt || "")}): ${escapeHtml(existingReply)}</div>` : ""}
+            <label for="adminReplyInput-${safeId}">الرد على المشاهد</label>
+            <textarea id="adminReplyInput-${safeId}" rows="2" placeholder="اكتب ردك على هذا المشاهد...">${escapeHtml(existingReply)}</textarea>
+            <div class="row-flex">
+              <button type="button" class="btn-success" onclick="saveAdminReplyToViewer('${safeId}')">حفظ وإرسال الرد</button>
+              <button type="button" class="btn-danger" onclick="deleteViewerMessage('${safeId}')">حذف الرسالة</button>
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function saveAdminReplyToViewer(messageId) {
+      const inputEl = document.getElementById(`adminReplyInput-${messageId}`);
+      const replyText = String(inputEl ? inputEl.value : "").trim();
+      if (!replyText) {
+        alert("اكتب نص الرد أولاً قبل الحفظ.");
+        return;
+      }
+
+      const msgs = loadViewerMessages();
+      const idx = msgs.findIndex(m => String(m.id) === String(messageId));
+      if (idx === -1) return;
+
+      msgs[idx].adminReply = replyText;
+      msgs[idx].repliedAt = typeof formatNowDateTimeArabic === "function" ? formatNowDateTimeArabic() : new Date().toLocaleString();
+      saveViewerMessages(msgs);
+      renderAdminViewerMessages();
+      renderViewerRepliesSection();
+      alert("تم حفظ الرد وإظهاره للمشاهد.");
+    }
+
+    function deleteViewerMessage(messageId) {
+      const msgs = loadViewerMessages().filter(m => String(m.id) !== String(messageId));
+      saveViewerMessages(msgs);
+      renderAdminViewerMessages();
+      renderViewerRepliesSection();
     }
 
     function loadTopAd300x250Config() {
@@ -1272,6 +1531,7 @@
       syncAdminTokenUI(true);
       syncAdminTickerUI();
       syncAdminTopAdUI();
+      renderAdminViewerMessages();
       if (typeof renderAdminStats === "function") renderAdminStats();
       renderListings();
     }
@@ -1295,6 +1555,7 @@
         syncAdminTokenUI(true);
         syncAdminTickerUI();
         syncAdminTopAdUI();
+        renderAdminViewerMessages();
         if (typeof renderAdminStats === "function") renderAdminStats();
         renderListings();
       } else {
@@ -1307,10 +1568,14 @@
       const cancelBtn = document.getElementById("cancelUploadBtn");
       const adminStartBtn = document.getElementById("adminStartUploadBtn");
       const adminCancelBtn = document.getElementById("adminCancelUploadBtn");
+      const topAdUploadBtn = document.getElementById("adminTopAdUploadBtn");
+      const topAdCancelBtn = document.getElementById("adminTopAdCancelUploadBtn");
       if (startBtn) startBtn.disabled = Boolean(isUploading);
       if (cancelBtn) cancelBtn.disabled = !Boolean(isUploading);
       if (adminStartBtn) adminStartBtn.disabled = Boolean(isUploading);
       if (adminCancelBtn) adminCancelBtn.disabled = !Boolean(isUploading);
+      if (topAdUploadBtn) topAdUploadBtn.disabled = Boolean(isUploading);
+      if (topAdCancelBtn) topAdCancelBtn.disabled = !Boolean(isUploading);
     }
 
     function cancelImageUpload() {
@@ -1325,7 +1590,7 @@
         } catch (_) {}
         activeUploadXhr = null;
       }
-      ["uploadMsg", "adminUploadMsg"].forEach(id => {
+      ["uploadMsg", "adminUploadMsg", "adminTopAdUploadMsg"].forEach(id => {
         const msgEl = document.getElementById(id);
         if (msgEl) {
           msgEl.style.color = "#b91c1c";
@@ -1352,7 +1617,7 @@
       });
     }
 
-    async function compressImageFileForUpload(file) {
+    async function compressImageFileForUpload(file, customMaxW = MAX_IMAGE_WIDTH, customMaxH = MAX_IMAGE_HEIGHT) {
       if (!file || !/^image\//i.test(file.type || "")) {
         return await readFileAsBase64Direct(file);
       }
@@ -1374,11 +1639,11 @@
         imageObj.src = dataUrl;
       });
 
-      let targetW = img.naturalWidth || img.width || MAX_IMAGE_WIDTH;
-      let targetH = img.naturalHeight || img.height || MAX_IMAGE_HEIGHT;
+      let targetW = img.naturalWidth || img.width || customMaxW;
+      let targetH = img.naturalHeight || img.height || customMaxH;
 
-      if (targetW > MAX_IMAGE_WIDTH || targetH > MAX_IMAGE_HEIGHT) {
-        const ratio = Math.min(MAX_IMAGE_WIDTH / targetW, MAX_IMAGE_HEIGHT / targetH);
+      if (targetW > customMaxW || targetH > customMaxH) {
+        const ratio = Math.min(customMaxW / targetW, customMaxH / targetH);
         targetW = Math.max(1, Math.round(targetW * ratio));
         targetH = Math.max(1, Math.round(targetH * ratio));
       }
@@ -1455,6 +1720,89 @@
 
         xhr.send(JSON.stringify(payload));
       });
+    }
+
+    async function uploadTopAdImageFromPhone() {
+      const fileEl = document.getElementById("adminTopAdFileUpload");
+      const codeEl = document.getElementById("adminTopAdCodeInput");
+      const enabledEl = document.getElementById("adminTopAdEnabledSelect");
+      const msgEl = document.getElementById("adminTopAdUploadMsg");
+
+      if (!fileEl || !fileEl.files || !fileEl.files.length) {
+        if (msgEl) {
+          msgEl.style.color = "#c62828";
+          msgEl.textContent = "اختر صورة الإعلان من الهاتف أولاً.";
+        }
+        return;
+      }
+
+      const token = getSavedOrTypedToken();
+      if (!token) {
+        if (msgEl) {
+          msgEl.style.color = "#c62828";
+          msgEl.textContent = "أدخل التوكن في لوحة الأدمن واضغط حفظ التوكن أولاً.";
+        }
+        return;
+      }
+
+      isUploadCancelled = false;
+      setUploadButtonsState(true);
+      if (msgEl) {
+        msgEl.style.color = "#0b3c8a";
+        msgEl.textContent = "جاري تجهيز ورفع صورة الإعلان من الهاتف...";
+      }
+
+      try {
+        const f = fileEl.files[0];
+        const fileInfo = await compressImageFileForUpload(f, 300, 250);
+        if (isUploadCancelled) return;
+
+        const fileName = `${Date.now()}-ad-300x250.${fileInfo.ext}`;
+        const endpoint = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_FOLDER}/${fileName}`;
+        const payload = {
+          message: `Upload ad image ${fileName}`,
+          content: fileInfo.base64,
+          branch: GH_BRANCH
+        };
+
+        let res = await xhrPutGitHubFile(endpoint, token, "Bearer", payload);
+        if (!res.ok && res.status === 401 && !isUploadCancelled) {
+          res = await xhrPutGitHubFile(endpoint, token, "token", payload);
+        }
+
+        if (!res.ok) {
+          const ghMsg = res.data && res.data.message ? res.data.message : res.rawText;
+          throw new Error(`فشل رفع صورة الإعلان (كود ${res.status}): ${ghMsg || "تحقق من صلاحيات التوكن"}`);
+        }
+
+        const directRaw = res.data && res.data.content && res.data.content.download_url
+          ? res.data.content.download_url
+          : `https://raw.githubusercontent.com/${GH_ACCOUNT}/${GH_PROJECT}/${GH_BRANCH}/${GH_FOLDER}/${fileName}`;
+
+        if (codeEl) codeEl.value = directRaw;
+        const enabled = enabledEl && enabledEl.value === "hidden" ? "hidden" : "active";
+        saveTopAd300x250ConfigObj({ enabled, rawCode: directRaw });
+        renderTopHeaderAd300x250();
+        fileEl.value = "";
+
+        if (msgEl) {
+          msgEl.style.color = "#1b5e20";
+          msgEl.textContent = "تم تحميل صورة الإعلان من الهاتف وتطبيقها في اللوحة 300×250 بنجاح.";
+        }
+      } catch (err) {
+        if (!isUploadCancelled && msgEl) {
+          msgEl.style.color = "#c62828";
+          msgEl.textContent = err && err.message ? err.message : "تعذر تحميل صورة الإعلان.";
+        }
+      } finally {
+        activeUploadXhr = null;
+        if (activeUploadTimer) {
+          clearTimeout(activeUploadTimer);
+          activeUploadTimer = null;
+        }
+        setUploadButtonsState(false);
+        syncAdminTokenUI(true);
+      }
     }
 
     async function uploadSelectedImagesToGitHub(source = "modal") {
@@ -1841,7 +2189,7 @@
         .toLowerCase();
 
       const amount = parseNumericAmountWithUnits(norm);
-      const bankNote = " — رقم الحساب البنكي: 22846";
+      const bankNote = " — رقم الحساب البنكي: 22846 - بنك عدن الأول";
 
       const isDollar = /دولار|\$|usd/i.test(norm);
       if (isDollar) {
@@ -3336,6 +3684,7 @@
       syncAdminTickerUI();
       syncAdminTopAdUI();
       syncAdminTokenUI(false);
+      renderViewerRepliesSection();
       setUploadButtonsState(false);
       updateClockAndDates();
       setInterval(updateClockAndDates, 1000);
