@@ -1,5 +1,21 @@
 [
   {
+    "id": "item-1796206629871",
+    "serialNumber": 193,
+    "ownerKey": "owner-1796206222296-c0ta4tv7",
+    "createdAt": "٠٢‏/١٢‏/٢٠٢٦ - ٠١:١٧ م",
+    "title": "شقة بيع",
+    "area": "المنصورة",
+    "type": "بيع",
+    "saleStatus": "متوفر",
+    "price": "160,000 ريال س",
+    "phone": "775743903",
+    "images": [
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796206624871-1-aqar.jpg"
+    ],
+    "desc": "*🏡 شقة للبيع في المنصورة - بلوك واحد وثلاثون*\n*📍 الموقع:*\nحي سكني هادئ وخدمات متوفرة حولك\n*📐 التفاصيل:*\n▫️ ثلاثة غرف واسعة ومريحة\n▫️ صالة كبيرة\n▫️ اثنان حمامات\n▫️ مطبخ"
+  },
+  {
     "id": "item-1796186339995",
     "serialNumber": 192,
     "ownerKey": "owner-1796185097250-dxsbgo1i",
