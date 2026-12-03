@@ -1,5 +1,23 @@
 [
   {
+    "id": "item-1796322429680",
+    "serialNumber": 258,
+    "ownerKey": "owner-1796317164796-e45ezicf",
+    "createdAt": "٠٣‏/١٢‏/٢٠٢٦ - ٠٩:٢٧ م",
+    "title": "سيارة بيع",
+    "area": "عدن",
+    "type": "بيع",
+    "saleStatus": "متوفر",
+    "price": "4500 دولار",
+    "phone": "771243237",
+    "images": [
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796322401725-1-aqar.jpg",
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796322407376-2-aqar.jpg",
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796322410830-3-aqar.jpg"
+    ],
+    "desc": "للبيع سيارة النترا أمريكي\nغاز وبترول cc\nبفتحة سقف\nتحكم يدوي بالسرعة\nاللون فضي\nماشية الف ميل\nالموقع محافظة عدن\nالسعر $\nالمشتري له الفحص\nلأي استفسار تواصل مع المالك رأساً على الرقم"
+  },
+  {
     "id": "item-1796322295919",
     "serialNumber": 257,
     "ownerKey": "owner-1796317164796-e45ezicf",
