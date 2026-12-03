@@ -1,5 +1,23 @@
 [
   {
+    "id": "item-1796319444584",
+    "serialNumber": 253,
+    "ownerKey": "owner-1796317164796-e45ezicf",
+    "createdAt": "٠٣‏/١٢‏/٢٠٢٦ - ٠٨:٣٧ م",
+    "title": "ارض بيع",
+    "area": "العريش",
+    "type": "بيع",
+    "saleStatus": "متوفر",
+    "price": "8500",
+    "phone": "780358211",
+    "images": [
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796319431938-1-aqar.jpg",
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796319437221-2-aqar.jpg",
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796319440428-3-aqar.jpg"
+    ],
+    "desc": "ارضيتين للبيع رقم تسعه واربعين----ورقم واحد وخمسين بسعر ولا بالاحلام\nوحدة جوار تسعه وستين بي تو\nمرفق صورتين للمخطط\nواللاسقاط من جوجل"
+  },
+  {
     "id": "item-1796318419088",
     "serialNumber": 252,
     "ownerKey": "owner-1796317164796-e45ezicf",
