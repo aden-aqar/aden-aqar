@@ -1,5 +1,21 @@
 [
   {
+    "id": "item-1796390814654",
+    "serialNumber": 285,
+    "ownerKey": "owner-1795801439279-mkxoq4oz",
+    "createdAt": "٠٤‏/١٢‏/٢٠٢٦ - ٠٤:٢٦ م",
+    "title": "ارض بيع",
+    "area": "بئرفضل بلوك عشرة",
+    "type": "بيع",
+    "saleStatus": "متوفر",
+    "price": "275 الف س",
+    "phone": "774221382",
+    "images": [
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796390791884-1-aqar.jpg"
+    ],
+    "desc": "للبيع ارضيه \nوحده جوار خمس مئة وسبعة وثلاثون\nالمساحه خمسة عشرفي خمسة عشر على شارع اثنا عشر فيها صبه نظافه جاهز\nالاوراق اسكان رسمي\nشعارنا:الأمانة والمصداقية"
+  },
+  {
     "id": "item-1796390169080",
     "serialNumber": 284,
     "ownerKey": "owner-1795801439279-mkxoq4oz",
