@@ -1,5 +1,24 @@
 [
   {
+    "id": "item-1796385851090",
+    "serialNumber": 283,
+    "ownerKey": "owner-1795801439279-mkxoq4oz",
+    "createdAt": "٠٤‏/١٢‏/٢٠٢٦ - ٠٣:٠٤ م",
+    "title": "شقة بيع",
+    "area": "التقنيه",
+    "type": "بيع",
+    "saleStatus": "متوفر",
+    "price": "115 ألف س",
+    "phone": "778185284",
+    "images": [
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796385835581-1-aqar.jpg",
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796385839210-2-aqar.jpg",
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796385842363-3-aqar.jpg",
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796385845373-4-aqar.jpg"
+    ],
+    "desc": "*🏠 شقة للبيع في التقنية*\n*الموقع:* التقنية - العمائر السكريمي\n*الدور:* الأول فوق الأرضي\n*المكونات:*\n- *غرفتين*\n- *صالة*\n- *مطبخ*\n- *حمام*\n-\nالسعر ألف ريال سعودي\nمايعادل ثلاثون ألف دولار\nالعرض من المالك\nتريد مشتري جاهز بعربون\nنستقبل استفساراتكم"
+  },
+  {
     "id": "item-1796385696984",
     "serialNumber": 282,
     "ownerKey": "owner-1795801439279-mkxoq4oz",
