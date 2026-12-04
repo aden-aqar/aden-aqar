@@ -1,5 +1,21 @@
 [
   {
+    "id": "item-1796393728740",
+    "serialNumber": 299,
+    "ownerKey": "owner-1795801439279-mkxoq4oz",
+    "createdAt": "٠٤‏/١٢‏/٢٠٢٦ - ٠٥:١٥ م",
+    "title": "ارض بيع",
+    "area": "في على شارع الخمسين الممداره الأمن السياسي",
+    "type": "بيع",
+    "saleStatus": "متوفر",
+    "price": "40 الف س",
+    "phone": "780003754",
+    "images": [
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796393723261-1-aqar.jpg"
+    ],
+    "desc": "*  عرطة العرطات بأربعونالف سعودي وكمان قابل للتفاوض في زبون مقطب يدخل خاص*\nالمشتري الجاد يتواصل واتساب"
+  },
+  {
     "id": "item-1796393586233",
     "serialNumber": 298,
     "ownerKey": "owner-1795801439279-mkxoq4oz",
