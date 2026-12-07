@@ -1,5 +1,21 @@
 [
   {
+    "id": "item-1796669715780",
+    "serialNumber": 404,
+    "ownerKey": "owner-1795801439279-mkxoq4oz",
+    "createdAt": "٠٧‏/١٢‏/٢٠٢٦ - ٠٩:٥٥ م",
+    "title": "ارض بيع",
+    "area": "الرباط خلف محطت السعيدي",
+    "type": "إيجار",
+    "saleStatus": "متوفر",
+    "price": "30الف سعودي",
+    "phone": "771385920",
+    "images": [
+      "https://raw.githubusercontent.com/aden-aqar/aden-aqar/main/images/1796669710745-1-aqar.jpg"
+    ],
+    "desc": "ارضيه عرطت العرطات في مخطط الداورادي  مساحته الارضيه في السعر ثلاثونومنزل للتواصل مع بن حلبوب الكلدي للعقارات"
+  },
+  {
     "id": "item-1796667043825",
     "serialNumber": 403,
     "ownerKey": "owner-1795801439279-mkxoq4oz",
