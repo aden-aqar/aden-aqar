@@ -3,531 +3,1437 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>daiemCo | العقارات والسيارات</title>
-  <meta name="description" content="منصة daiemCo لعرض وتصفح العقارات والسيارات." />
-  <link rel="canonical" href="https://daiemco.github.io/daiemCo/" />
+  <title>عدن للعقارات - Aden Aqarat</title>
 
-  <script type="application/ld+json">
-  {
-    "@context": "https://schema.org",
-    "@type": "WebSite",
-    "name": "daiemCo",
-    "url": "https://daiemco.github.io/daiemCo/"
-  }
+  <!-- إعدادات أرشفة جوجل و Google Search Console -->
+  <meta name="description" content="منصة عدن للعقارات والسيارات - تصفح أحدث العروض العقارية والمركبات في عدن، شقق، أراضي، منازل وسيارات للبيع والإيجار." />
+  <meta name="keywords" content="عقارات عدن, سيارات عدن, شقق للبيع عدن, شقق للإيجار عدن, أراضي عدن, كريتر, المعلا, المنصورة, خورمكسر, الشيخ عثمان, عدن عقار" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+  <meta name="googlebot" content="index, follow" />
+  <link rel="canonical" href="https://daiemco.github.io/daiemCo/" />
+  <!-- ضع رمز التحقق الخاص بـ Google Search Console داخل content عند التجهيز -->
+  <meta name="google-site-verification" content="PASTE_GOOGLE_SEARCH_CONSOLE_VERIFICATION_CODE_HERE" />
+
+  <!-- بيانات منظمة JSON-LD لأرشفة جوجل -->
+  <script type="application/ld+json" id="seoStructuredData">
+    {
+      "@context": "https://schema.org",
+      "@type": "WebSite",
+      "name": "عدن للعقارات - Aden Aqarat",
+      "url": "https://daiemco.github.io/daiemCo/",
+      "inLanguage": "ar",
+      "description": "منصة عرض العقارات والسيارات في عدن"
+    }
   </script>
 
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --primary: #0f4c81;
-      --accent: #d97706;
-      --border: #e2e8f0;
+      --primary: #14532d; --primary-dark: #0f3d21; --accent: #16a34a; --accent-soft: #dcfce7;
+      --bg: #f4f7f5; --card: #ffffff; --text: #111827; --muted: #4b5563; --border: #d1d5db;
+      --danger: #b91c1c; --sold-bg: #fee2e2; --sold-text: #991b1b;
     }
-
-    * { box-sizing: border-box; }
-
-    body {
-      margin: 0;
-      font-family: system-ui, -apple-system, "Segoe UI", Tahoma, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.6;
-    }
-
-    header.site-header {
-      background: var(--primary);
-      color: #fff;
-      padding: 14px 18px;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .brand { font-size: 1.25rem; font-weight: 700; margin: 0; }
-
-    .header-actions { display: flex; gap: 8px; flex-wrap: wrap; }
-
-    button {
-      cursor: pointer;
-      border: 1px solid transparent;
-      border-radius: 8px;
-      padding: 8px 14px;
-      font-size: 0.92rem;
-      font-weight: 600;
-    }
-
-    .btn-primary { background: var(--accent); color: #fff; }
-    .btn-outline { background: transparent; color: #fff; border-color: rgba(255,255,255,0.45); }
-    .btn-secondary { background: #e2e8f0; color: var(--text); }
-
-    .container { max-width: 1120px; margin: 18px auto; padding: 0 14px; }
-
-    .filters {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 12px;
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-      margin-bottom: 16px;
-    }
-
-    input, select, textarea {
-      width: 100%;
-      padding: 9px 11px;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      font-family: inherit;
-      font-size: 0.95rem;
-      background: #fff;
-    }
-
-    .filters input, .filters select { width: auto; flex: 1 1 180px; }
-
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
-      gap: 14px;
-    }
-
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-
-    .card img {
-      width: 100%;
-      height: 180px;
-      object-fit: cover;
-      background: #e2e8f0;
-    }
-
-    .card-body { padding: 12px; display: flex; flex-direction: column; gap: 8px; flex: 1; }
-    .card-title { margin: 0; font-size: 1.05rem; }
-    .price { color: var(--primary); font-weight: 700; }
-    .meta { color: var(--muted); font-size: 0.85rem; }
-
-    .panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 16px;
-      margin-bottom: 18px;
-    }
-
-    .panel.active { display: block; }
-
-    .form-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 12px;
-      margin-bottom: 12px;
-    }
-
-    .status-msg {
-      margin-top: 10px;
-      font-size: 0.9rem;
-      font-weight: 600;
-      color: var(--primary);
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body { font-family: Tahoma, Arial, sans-serif; background: var(--bg); color: var(--text); line-height: 1.6; }
+    .datetime-bar { background: #092614; color: #dcfce7; padding: 6px 14px; font-size: 0.84rem; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; border-bottom: 1px solid rgba(255, 255, 255, 0.12); }
+    .top-banner { background: linear-gradient(135deg, var(--primary-dark), var(--primary), var(--accent)); color: #ffffff; padding: 18px 16px; text-align: center; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12); }
+    .top-banner h1 { font-size: 1.55rem; margin-bottom: 6px; }
+    .top-banner p { font-size: 0.92rem; opacity: 0.95; }
+    .above-ticker-notice { background: #fef3c7; color: #78350f; text-align: center; padding: 6px 12px; font-size: 0.86rem; font-weight: bold; border-bottom: 1px solid #fcd34d; }
+    .ticker-wrap { background: var(--primary-dark); color: #ecfdf5; overflow: hidden; white-space: nowrap; padding: 8px 0; border-bottom: 2px solid var(--accent); font-size: 0.88rem; }
+    .ticker-text { display: inline-block; padding-right: 100%; animation: tickerMove 45s linear infinite; }
+    @keyframes tickerMove { 0% { transform: translateX(0%); } 100% { transform: translateX(100%); } }
+    .top-ad-300x250-section { max-width: 980px; margin: 12px auto 0; padding: 0 12px; }
+    .top-ad-300x250-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 10px; text-align: center; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); }
+    .top-ad-300x250-box { width: 300px; height: 250px; margin: 6px auto 0; display: flex; align-items: center; justify-content: center; overflow: hidden; background: #f9fafb; border: 1px dashed #cbd5e1; border-radius: 8px; position: relative; }
+    .top-ad-300x250-box img { width: 300px; height: 250px; object-fit: cover; display: block; }
+    .top-ad-300x250-placeholder { font-size: 0.8rem; color: var(--muted); padding: 8px; }
+    .admin-top-ad-box { background: #fefce8; border: 1px solid #fde047; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .container { max-width: 980px; margin: 16px auto; padding: 0 12px 40px; }
+    .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04); }
+    .card-title { font-size: 1.1rem; font-weight: bold; color: var(--primary); margin-bottom: 12px; padding-bottom: 8px; border-bottom: 1px solid #e5e7eb; }
+    .row-flex { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+    .badge-counter { background: var(--accent-soft); color: var(--primary); border: 1px solid #86efac; padding: 6px 12px; border-radius: 999px; font-weight: bold; font-size: 0.9rem; }
+    .serial-badge { display: inline-block; background: #eff6ff; color: #1e3a8a; border: 1px solid #bfdbfe; padding: 2px 8px; border-radius: 999px; font-size: 0.78rem; font-weight: bold; }
+    .listing-date-tag { display: inline-block; background: #f3f4f6; color: #374151; border: 1px solid #e5e7eb; padding: 2px 8px; border-radius: 999px; font-size: 0.75rem; font-weight: bold; }
+    .listing-top-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px; flex-wrap: wrap; }
+    .listing-title-bar { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin: 4px 0; }
+    .status-badge { display: inline-flex; align-items: center; gap: 5px; padding: 3px 10px; border-radius: 999px; font-size: 0.8rem; font-weight: bold; }
+    .status-available { background: var(--accent-soft); color: var(--primary); border: 1px solid #86efac; }
+    .status-sold { background: var(--sold-bg); color: var(--sold-text); border: 1px solid #fca5a5; }
+    .owner-status-icon-btn { display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 999px; font-size: 0.78rem; font-weight: bold; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f172a; }
+    .owner-status-icon-btn.is-available { border-color: #86efac; background: #f0fdf4; color: #14532d; }
+    .owner-status-icon-btn.is-unavailable { border-color: #fca5a5; background: #fef2f2; color: #991b1b; }
+    .like-btn { display: inline-flex; align-items: center; gap: 5px; padding: 6px 11px; border-radius: 8px; font-size: 0.84rem; font-weight: bold; border: 1px solid #d1d5db; background: #f9fafb; color: #111827; }
+    .like-btn.liked { background: #fef2f2; border-color: #fca5a5; color: #b91c1c; }
+    .action-mini-btn { padding: 6px 10px; border-radius: 8px; font-size: 0.82rem; font-weight: bold; border: 1px solid #d1d5db; background: #f3f4f6; color: #1f2937; }
+    .more-link-btn { background: transparent; color: var(--primary); padding: 2px 4px; font-size: 0.84rem; font-weight: bold; text-decoration: underline; display: inline-block; margin-bottom: 6px; }
+    .pagination-bar { display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 8px; margin-top: 18px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
+    .load-more-listings-btn { background: var(--primary); color: #ffffff; padding: 10px 24px; border-radius: 999px; font-size: 0.95rem; font-weight: bold; }
+    .load-more-listings-btn:hover { background: var(--primary-dark); }
+    .pagination-info { font-size: 0.85rem; color: var(--muted); font-weight: bold; }
+    .admin-stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin-bottom: 12px; }
+    .admin-stat-box { background: #ffffff; border: 1px solid #d1d5db; border-radius: 10px; padding: 10px; text-align: center; }
+    .admin-stat-num { font-size: 1.2rem; font-weight: bold; color: #14532d; }
+    .admin-stat-label { font-size: 0.82rem; color: #4b5563; }
+    .admin-listings-stats-table { width: 100%; border-collapse: collapse; font-size: 0.84rem; background: #fff; border-radius: 8px; overflow: hidden; }
+    .admin-listings-stats-table th, .admin-listings-stats-table td { border: 1px solid #e5e7eb; padding: 7px 8px; text-align: right; }
+    .admin-listings-stats-table th { background: #ecfdf5; color: #14532d; }
+    .admin-add-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .admin-token-box { background: #eff6ff; border: 1px solid #93c5fd; border-radius: 10px; padding: 14px; margin-top: 12px; margin-bottom: 12px; }
+    .admin-messages-box { background: #f8fafc; border: 1px solid #cbd5e1; border-radius: 10px; padding: 14px; margin-bottom: 14px; }
+    .viewer-msg-item { background: #ffffff; border: 1px solid #e2e8f0; border-radius: 10px; padding: 12px; margin-bottom: 10px; }
+    .viewer-msg-meta { font-size: 0.8rem; color: #475569; margin-bottom: 6px; font-weight: bold; }
+    .viewer-msg-body { font-size: 0.9rem; color: #0f172a; margin-bottom: 8px; white-space: pre-wrap; }
+    .admin-reply-display { background: #ecfdf5; border: 1px solid #86efac; color: #14532d; border-radius: 8px; padding: 8px 10px; font-size: 0.86rem; margin-bottom: 8px; font-weight: bold; }
+    .viewer-replies-box { margin-top: 12px; background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px; }
+    .copy-toast { font-size: 0.78rem; color: #14532d; font-weight: bold; margin-top: 4px; min-height: 18px; }
+    input, select, textarea { width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; font-family: inherit; background: #fff; color: var(--text); margin-bottom: 10px; }
+    input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); }
+    label { display: block; font-size: 0.9rem; font-weight: bold; margin-bottom: 4px; color: #1f2937; }
+    button { border: none; border-radius: 8px; padding: 10px 14px; font-size: 0.92rem; font-weight: bold; cursor: pointer; font-family: inherit; }
+    .btn-primary { background: var(--primary); color: #fff; }
+    .btn-success { background: var(--accent); color: #fff; }
+    .btn-secondary { background: #4b5563; color: #fff; }
+    .btn-danger { background: #dc2626; color: #fff; }
+    .btn-soft { background: #e5e7eb; color: #111827; }
+    .upload-box { border: 1px dashed #6b7280; border-radius: 10px; padding: 12px; background: #f9fafb; margin-bottom: 12px; }
+    .oath-box { background: #f0fdf4; border: 1px solid #86efac; border-radius: 10px; padding: 12px; margin-top: 8px; }
+    .oath-statement { font-weight: bold; color: var(--primary-dark); font-size: 0.92rem; margin-bottom: 8px; line-height: 1.7; }
+    .dallah-calc-note { background: #fffbeb; border: 1px solid #fcd34d; color: #78350f; padding: 8px 10px; border-radius: 8px; font-size: 0.85rem; font-weight: bold; margin-bottom: 10px; line-height: 1.65; }
+    .phone-reveal-box { background: #ecfdf5; border: 1px solid #6ee7b7; color: var(--primary-dark); padding: 8px 10px; border-radius: 8px; font-weight: bold; font-size: 0.9rem; margin: 8px 0; }
+    .listings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 14px; }
+    .listing-card { background: #fff; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    .listing-img { width: 100%; height: 185px; object-fit: cover; background: #e5e7eb; }
+    .listing-body { padding: 12px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; }
+    .listing-price { color: var(--primary); font-weight: bold; font-size: 1.05rem; margin: 6px 0; }
+    .listing-meta { font-size: 0.85rem; color: var(--muted); margin-bottom: 8px; }
+    .ad-slot-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin-bottom: 16px; text-align: center; overflow: hidden; }
+    .ad-slot-label { font-size: 0.75rem; color: var(--muted); margin-bottom: 6px; }
+    .banner-300x250-wrap { display: flex; justify-content: center; align-items: center; min-height: 250px; margin-top: 16px; padding-top: 14px; border-top: 1px solid #e5e7eb; }
+    .after-more-ads-box { margin-top: 16px; }
+    .modal-backdrop { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; align-items: center; justify-content: center; padding: 14px; z-index: 999; }
+    .modal-box { background: #fff; border-radius: 12px; max-width: 500px; width: 100%; padding: 18px; max-height: 90vh; overflow-y: auto; }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
-  <header class="site-header">
-    <h1 class="brand">daiemCo</h1>
-    <div class="header-actions">
-      <button type="button" class="btn-outline" id="toggleBrowseBtn">تصفح العروض</button>
-      <button type="button" class="btn-primary" id="toggleAdminBtn">لوحة الأدمن</button>
-    </div>
+  <div class="datetime-bar">
+    <span id="liveClockDisplay">الساعة: --:--:--</span>
+    <span id="liveGregorianDateDisplay">التاريخ: --</span>
+    <span id="liveHijriDateDisplay">الهجري: --</span>
+  </div>
+
+  <header class="top-banner">
+    <h1>عدن للعقارات والسيارات</h1>
+    <p>منصة عرض العقارات والسيارات في عدن - https://daiemco.github.io/daiemCo/</p>
   </header>
 
+  <div class="above-ticker-notice">استخدمVPN لفتح الموقع ليلا</div>
+
+  <div class="ticker-wrap">
+    <div class="ticker-text" id="newsTickerText">
+      مرحباً بكم في منصة عدن للعقارات والسيارات - تصفح أحدث العروض العقارية والمركبات في عدن - إدارة النشر والصور عبر لوحة الأدمن
+    </div>
+  </div>
+
+  <section class="top-ad-300x250-section" id="topHeaderAdSection" aria-label="لوحة إعلانات 300x250 العلوية">
+    <div class="top-ad-300x250-card">
+      <div class="ad-slot-label">إعلان (300×250)</div>
+      <div class="top-ad-300x250-box" id="topHeaderAdMount">
+        <div class="top-ad-300x250-placeholder">مساحة إعلانية 300×250 — يمكن إضافتها أو تعديلها من لوحة الأدمن</div>
+      </div>
+    </div>
+  </section>
+
   <main class="container">
-    <section id="browseSection">
-      <div class="filters">
-        <input type="search" id="searchInput" placeholder="ابحث بالعنوان أو الوصف..." />
-        <select id="categoryFilter">
-          <option value="all">كل الأقسام</option>
-          <option value="عقارات">عقارات</option>
-          <option value="سيارات">سيارات</option>
-        </select>
+    <section class="card">
+      <div class="row-flex" style="justify-content: space-between;">
+        <div class="row-flex">
+          <span class="badge-counter" id="totalListingsCounter">عدد المعروضات: 0</span>
+          <span class="badge-counter" id="visibleListingsCounter">المعروض الظاهر: 0</span>
+        </div>
+        <div class="row-flex">
+          <button type="button" class="btn-soft" id="toggleAdminBtn" onclick="toggleAdminPanel()">إدارة وتعديل (أدمن)</button>
+          <button type="button" class="btn-soft" onclick="openContactPageModal()">مراسلة الصفحة</button>
+          <button type="button" class="btn-primary" onclick="openModal()">إضافة معروض جديد</button>
+        </div>
       </div>
-
-      <div id="listingsGrid" class="grid"></div>
+      <div id="jsonSyncStatusBar" style="margin-top: 8px; font-size: 0.82rem; font-weight: bold; color: #14532d;">
+        جاري مزامنة العروض من ملف listings.json...
+      </div>
     </section>
-    <section id="adminSection" class="panel">
-      <h2>لوحة إدارة المعروضات</h2>
 
-      <div class="form-grid">
-        <div>
-          <label for="ghOwner">اسم الحساب / المالك</label>
-          <input type="text" id="ghOwner" value="daiemCo" />
-        </div>
-        <div>
-          <label for="ghRepo">اسم المستودع</label>
-          <input type="text" id="ghRepo" value="daiemCo" />
-        </div>
-        <div>
-          <label for="ghBranch">الفرع (Branch)</label>
-          <input type="text" id="ghBranch" value="main" />
-        </div>
-        <div>
-          <label for="ghToken">GitHub Token</label>
-          <input type="password" id="ghToken" placeholder="أدخل رمز الوصول (يُحفظ محلياً)" />
+    <section class="card hidden" id="adminPanel">
+      <div class="card-title">لوحة الأدمن (إضافة وتعديل العروض، الحذف، المشاهدات والإعجابات والقسم، الشريط الإخباري، إعلان 300×250 العلوي، ورمز GitHub)</div>
+
+      <div class="row-flex" style="justify-content: space-between; margin-bottom: 12px;">
+        <span style="font-size: 0.88rem; color: #14532d; font-weight: bold;">وضع الأدمن مفعّل</span>
+        <div class="row-flex">
+          <button type="button" class="btn-soft" onclick="syncListingsFromGitHubJson(true)">تحديث من listings.json</button>
+          <button type="button" class="btn-soft" onclick="resetFilters()">إعادة ضبط البحث</button>
+          <button type="button" class="btn-secondary" onclick="lockAdminPanel()">قفل لوحة الأدمن</button>
         </div>
       </div>
 
-      <button type="button" class="btn-secondary" id="saveConfigBtn">حفظ إعدادات GitHub</button>
-      <hr style="margin: 16px 0; border: none; border-top: 1px solid var(--border);" />
+      <div class="admin-messages-box" id="adminViewerMessagesBox">
+        <div style="font-weight:bold;color:#0f172a;margin-bottom:8px;">رسائل المشاهدين والرد عليها من لوحة الأدمن</div>
+        <div id="adminViewerMessagesList"></div>
+      </div>
 
-      <h3>إضافة معروض جديد</h3>
-      <form id="addListingForm">
-        <div class="form-grid">
-          <div>
-            <label for="titleInput">العنوان</label>
-            <input type="text" id="titleInput" required placeholder="مثال: شقة للبيع" />
+      <div class="admin-top-ad-box" id="adminTopAdControlBox">
+        <div style="font-weight:bold;color:#854d0e;margin-bottom:6px;">التحكم بلوحة الإعلانات (300×250) تحت الشريط الإخباري</div>
+        <label for="adminTopAdEnabledSelect">حالة عرض اللوحة الإعلانية العلوية</label>
+        <select id="adminTopAdEnabledSelect">
+          <option value="active">مفعّلة وظاهرة</option>
+          <option value="hidden">مخفية مؤقتاً</option>
+        </select>
+
+        <label for="adminTopAdCodeInput">كود الإعلان (HTML / Script) أو رابط صورة / رابط إعلان (300×250)</label>
+        <textarea id="adminTopAdCodeInput" rows="3" placeholder="الصق كود الإعلان أو رابط صورة/إعلان بحجم 300x250 هنا..."></textarea>
+
+        <div class="upload-box" style="background:#fffbeb;border-color:#eab308;margin-bottom:10px;">
+          <label for="adminTopAdFileUpload">تحميل صورة الإعلان (300×250) مباشرة من الهاتف إلى مستودع daiemCo (يتم ضغطها تلقائياً):</label>
+          <input type="file" id="adminTopAdFileUpload" accept="image/*" />
+          <div class="row-flex">
+            <button type="button" class="btn-primary" id="adminTopAdUploadBtn" onclick="uploadTopAdImageFromPhone()">تحميل صورة الإعلان من الهاتف</button>
+            <button type="button" class="btn-danger" id="adminTopAdCancelUploadBtn" onclick="cancelImageUpload()" disabled>إيقاف التحميل</button>
           </div>
-          <div>
-            <label for="categoryInput">القسم</label>
-            <select id="categoryInput">
-              <option value="عقارات">عقارات</option>
-              <option value="سيارات">سيارات</option>
-            </select>
-          </div>
-          <div>
-            <label for="priceInput">السعر</label>
-            <input type="text" id="priceInput" required placeholder="مثال: 45,000$" />
-          </div>
-          <div>
-            <label for="phoneInput">رقم التواصل</label>
-            <input type="text" id="phoneInput" required placeholder="مثال: 770000000" />
-          </div>
+          <div id="adminTopAdUploadMsg" style="margin-top: 8px; font-size: 0.86rem; font-weight: bold;"></div>
         </div>
 
-        <div style="margin-bottom: 12px;">
-          <label for="descInput">التفاصيل</label>
-          <textarea id="descInput" rows="3" placeholder="اكتب تفاصيل المعروض..."></textarea>
+        <div class="row-flex">
+          <button type="button" class="btn-success" onclick="saveAdminTopAdConfig()">حفظ وتطبيق إعلان 300×250</button>
+          <button type="button" class="btn-danger" onclick="clearAdminTopAdConfig()">مسح إعلان 300×250</button>
         </div>
+        <div id="adminTopAdStatus" style="margin-top: 8px; font-size: 0.86rem; font-weight: bold;"></div>
+      </div>
 
-        <div style="margin-bottom: 12px;">
-          <label for="imageInput">صورة المعروض (سيتم ضغطها تلقائياً قبل الرفع)</label>
-          <input type="file" id="imageInput" accept="image/*" />
+      <div class="admin-token-box" id="adminTokenSectionBox">
+        <div style="font-weight:bold;color:#1e3a8a;margin-bottom:6px;">صفحة / قسم إدخال رمز GitHub Token (للمستودع daiemCo/daiemCo)</div>
+        <label for="adminGhTokenInput">رمز GitHub Token (لرفع الصور وتحديث listings.json)</label>
+        <input type="password" id="adminGhTokenInput" placeholder="ألصق رمز GitHub Token هنا (github_pat_... أو ghp_...)" autocomplete="off" />
+        <div class="row-flex" style="margin-bottom: 8px;">
+          <button type="button" class="btn-success" onclick="saveAdminGhToken()">حفظ التوكن</button>
+          <button type="button" class="btn-soft" onclick="toggleTokenVisibility()">إظهار / إخفاء</button>
+          <button type="button" class="btn-danger" onclick="clearAdminGhToken()">مسح التوكن يدوياً</button>
         </div>
+        <div id="adminGhTokenStatus" style="font-size: 0.88rem; font-weight: bold;"></div>
+        <p style="font-size:0.8rem;color:#4b5563;margin-top:6px;">
+          ملاحظة عند ظهور Bad credentials (401): تأكد أن التوكن صحيح وغير منتهي وأن صلاحية Contents: Read and write مفعّلة على المستودع daiemCo.
+        </p>
+      </div>
 
-        <button type="submit" class="btn-primary" id="publishBtn">نشر وتحديث listings.json</button>
-        <div id="adminStatus" class="status-msg"></div>
-      </form>
+      <div class="admin-add-box" id="adminListingFormBox">
+        <div style="font-weight:bold;color:#14532d;margin-bottom:10px;" id="adminFormTitle">إضافة عرض جديد من لوحة الأدمن (ويُحفظ في listings.json)</div>
+        <form id="adminListingForm" onsubmit="handleSaveListing(event, 'admin')">
+          <input type="hidden" id="adminEditListingId" />
+
+          <label for="adminItemDesc">خانة كتابة العروض (تحوّل الأرقام حتى 3 خانات إلى حروف، وتنقل الرقم إلى خانة الأرقام، واسم العرض إلى خانة اسم العرض، والموقع إلى خانة الموقع)</label>
+          <textarea id="adminItemDesc" rows="3" placeholder="اكتب أو الصق نص العرض هنا (مثال: شقة للبيع في كريتر رقم 771234567 بمبلغ 120 أو 25)..."></textarea>
+          <div id="adminConvertPreview" style="font-size:0.8rem;color:#14532d;font-weight:bold;margin-bottom:10px;"></div>
+
+          <label for="adminItemTitle">اسم العرض / نوع العرض</label>
+          <input type="text" id="adminItemTitle" placeholder="مثال: شقة سكنية أو سيارة صالون" required />
+
+          <label for="adminItemArea">الموقع / المنطقة / الحي</label>
+          <input type="text" id="adminItemArea" placeholder="مثال: كريتر - عدن" required />
+
+          <label for="adminItemType">النوع (إيجار أو بيع أو أخرى)</label>
+          <select id="adminItemType">
+            <option value="بيع">بيع</option>
+            <option value="إيجار">إيجار</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+
+          <label for="adminItemSaleStatus">حالة العرض (متوفر أم غير متوفر)</label>
+          <select id="adminItemSaleStatus">
+            <option value="متوفر">متوفر</option>
+            <option value="غير متوفر">غير متوفر</option>
+          </select>
+
+          <label for="adminItemPrice">المبلغ المعروض به</label>
+          <input type="text" id="adminItemPrice" placeholder="مثال: 950,000 أو 50,000 دولار أو 800 ريال سعودي أو 500 س" required />
+
+          <label for="adminItemPhone">خانة الأرقام / رقم المعلن (شرط أساسي - لا يظهر للمشاهدين إلا بعد القسم)</label>
+          <input type="tel" id="adminItemPhone" placeholder="مثال: 771234567" required />
+
+          <label for="adminItemImages">صور العقار أو السيارة (كل رابط أو مسار في سطر - يُسمح بالأرقام)</label>
+          <textarea id="adminItemImages" rows="3" placeholder="https://.../photo1.jpg أو images/123.jpg"></textarea>
+
+          <div class="upload-box">
+            <label for="adminItemFileUpload">تحميل عدة صور من الجهاز إلى مستودع daiemCo (يتم ضغطها تلقائياً):</label>
+            <input type="file" id="adminItemFileUpload" accept="image/*" multiple />
+            <div class="row-flex">
+              <button type="button" class="btn-primary" id="adminStartUploadBtn" onclick="uploadSelectedImagesToGitHub('admin')">تحميل الصور المختارة</button>
+              <button type="button" class="btn-danger" id="adminCancelUploadBtn" onclick="cancelImageUpload()" disabled>إيقاف التحميل</button>
+            </div>
+            <div id="adminUploadMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+          </div>
+
+          <div class="row-flex" style="justify-content: flex-end; margin-top: 8px;">
+            <button type="submit" class="btn-success" id="adminSaveListingBtn">حفظ ونشر العرض (وتحديث listings.json)</button>
+            <button type="button" class="btn-soft" onclick="resetAdminListingForm()">تفريغ الحقول</button>
+          </div>
+          <div id="adminFormMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+        </form>
+      </div>
+
+      <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:14px;">
+        <div style="font-weight:bold;color:#14532d;margin-bottom:8px;">إحصائيات مشاهدات المعروضات والإعجابات وعدد مرات القسم (أدمن):</div>
+        <div class="admin-stats-grid">
+          <div class="admin-stat-box"><div class="admin-stat-num" id="adminTotalViewsCount">0</div><div class="admin-stat-label">إجمالي مشاهدات المعروضات</div></div>
+          <div class="admin-stat-box"><div class="admin-stat-num" id="adminTotalLikesCount">0</div><div class="admin-stat-label">إجمالي الإعجابات</div></div>
+          <div class="admin-stat-box"><div class="admin-stat-num" id="adminTotalOathsCount">0</div><div class="admin-stat-label">عدد مرات القسم (المؤكدة)</div></div>
+          <div class="admin-stat-box"><div class="admin-stat-num" id="adminOathOpensCount">0</div><div class="admin-stat-label">مرات فتح نافذة القسم</div></div>
+        </div>
+        <div style="overflow-x:auto;">
+          <table class="admin-listings-stats-table">
+            <thead>
+              <tr><th>الرقم التسلسلي / المعروض</th><th>المشاهدات</th><th>الإعجابات</th><th>مرات القسم</th></tr>
+            </thead>
+            <tbody id="adminStatsTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:10px;padding:12px;margin-bottom:14px;">
+        <div style="font-weight:bold;color:#14532d;margin-bottom:6px;">صلاحيات إدارة المعروضات للأدمن:</div>
+        <p style="font-size:0.88rem;color:#374151;margin-bottom:8px;">
+          بصفتك أدمن يمكنك إضافة وتعديل وحذف أي معروض من القائمة أو مسح جميع المعروضات وتحديث ملف listings.json على GitHub. عند تجاوز العروض 1000 عرض يتم تلقائياً حذف أقدم 100 عرض.
+        </p>
+        <button type="button" class="btn-danger" onclick="clearAllListingsByAdmin()">حذف جميع المعروضات (أدمن)</button>
+      </div>
+
+      <label for="adminTickerInput">نص الشريط الإخباري (يستطيع الأدمن وضع أي خبر هنا)</label>
+      <input type="text" id="adminTickerInput" placeholder="اكتب الخبر أو التنبيه الذي يظهر في الشريط المتحرك..." />
+      <div class="row-flex" style="margin-bottom: 14px;">
+        <button type="button" class="btn-primary" onclick="saveAdminTicker()">حفظ خبر الشريط</button>
+        <button type="button" class="btn-soft" onclick="resetAdminTicker()">استعادة النص الافتراضي</button>
+      </div>
+      <div id="adminTickerStatus" style="font-size: 0.88rem; font-weight: bold; margin-bottom: 12px;"></div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">البحث عن عقار أو سيارة (بالرقم التسلسلي أو بنوع المعروض)</div>
+      <div class="row-flex">
+        <div style="flex: 2; min-width: 210px;">
+          <input type="text" id="searchInput" placeholder="ابحث بالرقم التسلسلي أو النوع أو المنطقة أو الاسم..." oninput="onSearchOrFilterChange()" style="margin-bottom: 0;" />
+        </div>
+        <div style="flex: 1; min-width: 140px;">
+          <select id="typeFilter" onchange="onSearchOrFilterChange()" style="margin-bottom: 0;">
+            <option value="">كل الأنواع</option>
+            <option value="بيع">بيع</option>
+            <option value="إيجار">إيجار</option>
+            <option value="أخرى">أخرى</option>
+          </select>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title">المعروضات المتاحة</div>
+      <div class="listings-grid" id="listingsContainer"></div>
+      <div class="pagination-bar" id="listingsPaginationBar"></div>
+
+      <div id="afterMoreAdsContainer" class="after-more-ads-box hidden" aria-label="إعلانات بعد المزيد">
+        <section class="ad-slot-card" aria-label="إعلان ناتيف بنر">
+          <div class="ad-slot-label">إعلان</div>
+          <div id="nativeAdSlotMount"></div>
+        </section>
+        <div class="banner-300x250-wrap" aria-label="إعلان بنر">
+          <div id="banner300x250SlotMount"></div>
+        </div>
+        <div id="socialBarSlotMount"></div>
+      </div>
     </section>
   </main>
+  <div class="modal-backdrop" id="adminCodeModal">
+    <div class="modal-box">
+      <div class="card-title">دخول لوحة الأدمن</div>
+      <label for="adminPasscodeInput">أدخل شفرة الأدمن</label>
+      <input type="password" id="adminPasscodeInput" placeholder="أدخل شفرة الأدمن هنا..." autocomplete="off" />
+      <div class="row-flex" style="justify-content: flex-end; margin-top: 8px;">
+        <button type="button" class="btn-primary" onclick="verifyAdminPasscode()">دخول</button>
+        <button type="button" class="btn-secondary" onclick="closeAdminCodeModal()">إلغاء</button>
+      </div>
+      <div id="adminCodeMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="listingModal">
+    <div class="modal-box">
+      <div class="card-title" id="modalTitle">إضافة معروض جديد</div>
+      <form id="listingForm" onsubmit="handleSaveListing(event, 'modal')">
+        <input type="hidden" id="editListingId" />
+
+        <label for="itemTitle">نوع العرض</label>
+        <input type="text" id="itemTitle" placeholder="مثال: شقة سكنية أو سيارة صالون (بدون أرقام)" required />
+
+        <label for="itemArea">المنطقة / الحي (يُمنع كتابة أي أرقام)</label>
+        <input type="text" id="itemArea" placeholder="مثال: كريتر - عدن (بدون أرقام)" required />
+
+        <label for="itemType">النوع (إيجار أو بيع أو أخرى)</label>
+        <select id="itemType"><option value="بيع">بيع</option><option value="إيجار">إيجار</option><option value="أخرى">أخرى</option></select>
+
+        <label for="itemSaleStatus">حالة العرض (متوفر أم غير متوفر)</label>
+        <select id="itemSaleStatus"><option value="متوفر">متوفر</option><option value="غير متوفر">غير متوفر</option></select>
+
+        <label for="itemPrice">المبلغ المعروض به</label>
+        <input type="text" id="itemPrice" placeholder="مثال: 950,000 أو 50,000 دولار أو 800 ريال سعودي أو 500 س" required />
+
+        <label for="itemPhone">رقم المعلن (شرط أساسي لإنشاء المعروض - لا يظهر للمشاهدين إلا بعد القسم)</label>
+        <input type="tel" id="itemPhone" placeholder="مثال: 771234567" required />
+
+        <label for="itemImages">صور العقار أو السيارة (كل رابط أو مسار في سطر - يُسمح بالأرقام)</label>
+        <textarea id="itemImages" rows="3" placeholder="https://.../photo1.jpg أو images/123.jpg"></textarea>
+
+        <div class="upload-box">
+          <label for="itemFileUpload">تحميل عدة صور من الجهاز إلى مستودع daiemCo (يتم ضغطها تلقائياً):</label>
+          <input type="file" id="itemFileUpload" accept="image/*" multiple />
+          <div class="row-flex">
+            <button type="button" class="btn-primary" id="startUploadBtn" onclick="uploadSelectedImagesToGitHub('modal')">تحميل الصور المختارة</button>
+            <button type="button" class="btn-danger" id="cancelUploadBtn" onclick="cancelImageUpload()" disabled>إيقاف التحميل</button>
+          </div>
+          <div id="uploadMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+        </div>
+
+        <label for="itemDesc">تفاصيل إضافية (يُستخلص الرقم والمبلغ تلقائياً عند اللصق وتُمسح الأرقام من التفاصيل)</label>
+        <textarea id="itemDesc" rows="3" placeholder="الصق نص المعروض هنا ليتم استخلاص الرقم والمبلغ تلقائياً ومسح الأرقام من التفاصيل..."></textarea>
+
+        <div class="row-flex" style="justify-content: flex-end; margin-top: 8px;">
+          <button type="submit" class="btn-success" id="saveListingBtn">حفظ ونشر المعروض</button>
+          <button type="button" class="btn-secondary" onclick="closeModal()">إلغاء التعديل</button>
+        </div>
+        <div id="formMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="contactPageModal">
+    <div class="modal-box">
+      <div class="card-title">مراسلة الصفحة</div>
+      <form id="contactPageForm" onsubmit="handleSubmitViewerMessage(event)">
+        <label for="viewerMsgName">الاسم</label>
+        <input type="text" id="viewerMsgName" placeholder="اكتب اسمك..." required />
+
+        <label for="viewerMsgPhone">رقم الهاتف / التواصل (لمتابعة رد الإدارة)</label>
+        <input type="tel" id="viewerMsgPhone" placeholder="مثال: 771234567" required />
+
+        <label for="viewerMsgListingRef">رقم المعروض أو الموضوع (اختياري)</label>
+        <input type="text" id="viewerMsgListingRef" placeholder="مثال: #1 أو استفسار عن عرض" />
+
+        <label for="viewerMsgText">نص الرسالة</label>
+        <textarea id="viewerMsgText" rows="3" placeholder="اكتب رسالتك أو استفسارك لإدارة الصفحة..." required></textarea>
+
+        <div class="row-flex" style="justify-content: flex-end; margin-top: 6px;">
+          <button type="submit" class="btn-success">إرسال الرسالة</button>
+          <button type="button" class="btn-secondary" onclick="closeContactPageModal()">إغلاق</button>
+        </div>
+        <div id="viewerMsgStatus" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+      </form>
+
+      <div class="viewer-replies-box" id="viewerRepliesSection">
+        <div style="font-weight:bold;color:#14532d;margin-bottom:6px;">ردود الإدارة على المشاهدين</div>
+        <div id="viewerRepliesList"></div>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="oathModal">
+    <div class="modal-box">
+      <div class="card-title">القسم لإظهار رقم المعلن</div>
+      <input type="hidden" id="oathTargetListingId" />
+      <div class="oath-box">
+        <div class="oath-statement" id="oathStatementText">
+          أقسم بالله أن أدفع دلالة الموقع — رقم الحساب البنكي: 22846 - بنك عدن الأول
+        </div>
+        <div class="dallah-calc-note" id="oathDallahSummary"></div>
+        <label for="oathConfirmationInput">اكتب في المربع أدناه: أقسم بالله</label>
+        <input type="text" id="oathConfirmationInput" placeholder="اكتب هنا: أقسم بالله" autocomplete="off" />
+      </div>
+      <div class="row-flex" style="justify-content: flex-end; margin-top: 10px;">
+        <button type="button" class="btn-success" onclick="verifyOathAndRevealPhone()">إظهار رقم المعلن</button>
+        <button type="button" class="btn-secondary" onclick="closeOathModal()">إغلاق</button>
+      </div>
+      <div id="oathMsg" style="margin-top: 8px; font-size: 0.88rem; font-weight: bold;"></div>
+    </div>
+  </div>
   <script>
-    const MAX_LISTINGS = 1000;
-    const LISTINGS_PATH = "listings.json";
-    const IMAGES_FOLDER = "images";
+    const ADMIN_KEY_DIGEST = "2651f2d9cb3fc4284e7f4818e4661090c6f333a27a8202c5048b99984fb2f00f";
+    const GH_ACCOUNT = "daiemCo";
+    const GH_PROJECT = "daiemCo";
+    const GH_BRANCH = "main";
+    const GH_FOLDER = "images";
+    const GH_LISTINGS_FILE = "listings.json";
+    const GH_TOKEN_STORAGE = "aden_aqar_gh_token_persistent_v1";
+    const TOP_AD_300X250_STORAGE_KEY = "aden_aqar_top_ad_300x250_v1";
+    const VIEWER_MESSAGES_STORAGE_KEY = "aden_aqar_viewer_messages_v1";
+    const OWNER_ID_STORAGE_KEY = "aden_aqar_owner_key_v1";
+    const TICKER_STORAGE_KEY = "aden_aqar_custom_ticker_v1";
+    const DEFAULT_TICKER_TEXT = "مرحباً بكم في منصة عدن للعقارات والسيارات - تصفح أحدث العروض العقارية والمركبات في عدن - إدارة النشر والصور عبر لوحة الأدمن";
+    const LISTINGS_STORAGE_KEY = "aden_aqar_listings_v1";
+    const ENGAGEMENT_STORAGE_KEY = "aden_aqar_engagement_v1";
+    const USER_LIKES_STORAGE_KEY = "aden_aqar_user_likes_v1";
+    const OATH_STATS_STORAGE_KEY = "aden_aqar_oath_stats_v1";
+    const LISTINGS_PAGE_SIZE = 10;
 
-    const state = {
-      listings: [],
-      owner: localStorage.getItem("daiemco_gh_owner") || "daiemCo",
-      repo: localStorage.getItem("daiemco_gh_repo") || "daiemCo",
-      branch: localStorage.getItem("daiemco_gh_branch") || "main",
-      token: localStorage.getItem("daiemco_gh_token") || ""
-    };
+    const MAX_IMAGE_WIDTH = 1024;
+    const MAX_IMAGE_HEIGHT = 1024;
+    const IMAGE_JPEG_QUALITY = 0.75;
+    const LISTINGS_LIMIT_THRESHOLD = 1000;
+    const LISTINGS_PRUNE_BATCH = 100;
 
-    const browseSection = document.getElementById("browseSection");
-    const adminSection = document.getElementById("adminSection");
-    const listingsGrid = document.getElementById("listingsGrid");
-    const searchInput = document.getElementById("searchInput");
-    const categoryFilter = document.getElementById("categoryFilter");
-    const adminStatus = document.getElementById("adminStatus");
+    const NATIVE_AD_SCRIPT_SRC = "https://bicea.org/21/da0578ab4321de88e90ed354491c9850";
+    const NATIVE_AD_CONTAINER_ID = "container-da0578ab4321de88e90ed354491c9850";
+    const BANNER_300X250_KEY = "9bd62d4ebb5014f88bb8978914f3d708";
+    const BANNER_300X250_SCRIPT_SRC = "https://bicea.org/22/9bd62d4ebb5014f88bb8978914f3d708";
+    const SOCIAL_BAR_SCRIPT_SRC = "https://bicea.org/14/e6d8ba3aef21c3dca2db8da799e4ccad";
 
-    document.getElementById("ghOwner").value = state.owner;
-    document.getElementById("ghRepo").value = state.repo;
-    document.getElementById("ghBranch").value = state.branch;
-    document.getElementById("ghToken").value = state.token;
+    const DEFAULT_LISTINGS = [
+      { id: "sample-1", serialNumber: 1, ownerKey: "system-default", title: "شقة سكنية ثلاث غرف وحمامين", area: "كريتر - عدن", type: "بيع", saleStatus: "متوفر", price: "45,000,000", phone: "770000001", createdAt: "معروض أساسي", images: ["images/sample-flat.jpg"], desc: "تشطيب جيد وقريبة من الخدمات والشارع العام وتتوفر فيها كافة المرافق الأساسية للسكن." },
+      { id: "sample-2", serialNumber: 2, ownerKey: "system-default", title: "شقة مفروشة للإيجار الشهري", area: "المعلا - عدن", type: "إيجار", saleStatus: "متوفر", price: "350,000", phone: "770000002", createdAt: "معروض أساسي", images: ["images/sample-rent.jpg"], desc: "مناسبة للعائلات وتتوفر فيها خدمات المياه والكهرباء والتهوية الممتازة." }
+    ];
 
-    function setStatus(msg, isError = false) {
-      adminStatus.textContent = msg;
-      adminStatus.style.color = isError ? "#b91c1c" : "#0f4c81";
+    const revealedPhonesSession = {}, sessionViewedMap = {}, copyFeedbackMap = {}, expandedDetailsMap = {};
+    let isUploadCancelled = false, activeUploadXhr = null, activeUploadTimer = null, isAdminLoggedIn = false;
+    let currentVisibleLimit = LISTINGS_PAGE_SIZE, hasClickedMoreAdsUnlocked = false, afterMoreAdsMounted = false;
+
+    const readJson = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch (_) { return fb; } };
+    const writeJson = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch (_) {} };
+    const setStatusMsg = (id, text, color) => { const el = document.getElementById(id); if (el) { if (color) el.style.color = color; el.textContent = text; } };
+    const escapeHtml = s => String(s || "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+    const normalizeArabicDigits = s => String(s || "").replace(/[٠-٩]/g, d => String("٠١٢٣٤٥٦٧٨٩".indexOf(d)));
+    const hasAnyDigit = t => /[0-9٠-٩]/.test(String(t || ""));
+    const stripAllDigits = s => normalizeArabicDigits(String(s || "")).replace(/[0-9]/g, "").replace(/[ \t]+/g, " ").replace(/\n{3,}/g, "\n\n").trim();
+    const normalizeForDuplicateCheck = s => normalizeArabicDigits(String(s || "")).toLowerCase().replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/[^\u0600-\u06FFa-z0-9]+/g, " ").replace(/\s+/g, " ").trim();
+    const normalizeOathPhrase = t => String(t || "").replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").replace(/\s+/g, " ").trim();
+    const isValidOathInput = t => normalizeOathPhrase(t) === "اقسم بالله";
+    const sanitizeTokenValue = r => String(r || "").trim();
+    const setJsonSyncStatus = (t, isErr = false) => setStatusMsg("jsonSyncStatusBar", t, isErr ? "#b91c1c" : "#14532d");
+    const saveListingsToLocalOnly = list => writeJson(LISTINGS_STORAGE_KEY, list);
+    const loadEngagementMap = () => { const m = readJson(ENGAGEMENT_STORAGE_KEY, {}); return m && typeof m === "object" ? m : {}; };
+    const saveEngagementMap = m => writeJson(ENGAGEMENT_STORAGE_KEY, m);
+    const loadUserLikes = () => { const m = readJson(USER_LIKES_STORAGE_KEY, {}); return m && typeof m === "object" ? m : {}; };
+    const saveUserLikes = m => writeJson(USER_LIKES_STORAGE_KEY, m);
+    const loadViewerMessages = () => { const m = readJson(VIEWER_MESSAGES_STORAGE_KEY, []); return Array.isArray(m) ? m : []; };
+    const saveViewerMessages = m => writeJson(VIEWER_MESSAGES_STORAGE_KEY, Array.isArray(m) ? m : []);
+    const isItemAvailable = item => String(item && item.saleStatus ? item.saleStatus : "متوفر") !== "غير متوفر" && String(item && item.saleStatus ? item.saleStatus : "") !== "تم البيع";
+
+    function sanitizeSafeUrl(rawSrc) {
+      const clean = String(rawSrc || "").trim();
+      if (!clean || /^(javascript|vbscript|data:text\/html):/i.test(clean)) return "";
+      if (/^(https?:\/\/|data:image\/(png|jpeg|jpg|webp|gif);base64,)/i.test(clean)) return clean;
+      const rel = clean.replace(/^\.?\//, "");
+      return (/^[a-zA-Z0-9_\-\/\.]+$/.test(rel) && !rel.includes("..")) ? rel : "";
     }
 
-    function utf8ToBase64(str) {
-      const bytes = new TextEncoder().encode(str);
-      let binary = "";
-      for (let i = 0; i < bytes.length; i++) {
-        binary += String.fromCharCode(bytes[i]);
+    function resolveImageSrc(rawSrc) {
+      const safe = sanitizeSafeUrl(rawSrc);
+      return safe || ("data:image/svg+xml;charset=UTF-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="400" height="240" viewBox="0 0 400 240"><rect width="400" height="240" fill="#e5e7eb"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="#4b5563" font-family="Tahoma,Arial" font-size="18">لا توجد صورة متاحة</text></svg>`));
+    }
+
+    async function computeSha256Hex(plainText) {
+      const clean = String(plainText || "").trim();
+      if (window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") {
+        const hashBuffer = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(clean));
+        return Array.from(new Uint8Array(hashBuffer)).map(b => b.toString(16).padStart(2, "0")).join("");
       }
-      return btoa(binary);
-    }
-
-    function base64ToUtf8(base64) {
-      const binary = atob(base64.replace(/\n/g, ""));
-      const bytes = new Uint8Array(binary.length);
-      for (let i = 0; i < binary.length; i++) {
-        bytes[i] = binary.charCodeAt(i);
+      let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+      for (let i = 0; i < clean.length; i++) {
+        const ch = clean.charCodeAt(i);
+        h1 = Math.imul(h1 ^ ch, 2654435761); h2 = Math.imul(h2 ^ ch, 1597334677);
       }
-      return new TextDecoder().decode(bytes);
+      h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+      h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+      return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(16);
     }
 
-    // دالة ضغط الصورة تلقائياً قبل الرفع
-    function compressImageFile(file, maxWidth = 1280, quality = 0.78) {
+    function formatNowDateTimeArabic() {
+      const now = new Date();
+      let datePart = "", timePart = "";
+      try { datePart = now.toLocaleDateString("ar-YE", { year: "numeric", month: "2-digit", day: "2-digit" }); } catch (_) { datePart = now.toLocaleDateString("ar"); }
+      try { timePart = now.toLocaleTimeString("ar-YE", { hour: "2-digit", minute: "2-digit", hour12: true }); } catch (_) { timePart = now.toLocaleTimeString("ar"); }
+      return `${datePart} - ${timePart}`;
+    }
+
+    function formatListingDateTime(item) {
+      if (item && item.createdAt && String(item.createdAt).trim()) return String(item.createdAt).trim();
+      const match = item && item.id ? String(item.id).match(/(\d{12,14})/) : null;
+      if (match && match[1]) {
+        const ts = Number(match[1]);
+        if (!Number.isNaN(ts) && ts > 1600000000000) {
+          const d = new Date(ts);
+          try { return `${d.toLocaleDateString("ar-YE", { year: "numeric", month: "2-digit", day: "2-digit" })} - ${d.toLocaleTimeString("ar-YE", { hour: "2-digit", minute: "2-digit", hour12: true })}`; } catch (_) {}
+        }
+      }
+      return "تاريخ سابق";
+    }
+
+    function getOrCreateOwnerKey() {
+      try {
+        let key = localStorage.getItem(OWNER_ID_STORAGE_KEY);
+        if (!key) { key = "owner-" + Date.now() + "-" + Math.random().toString(36).slice(2, 10); localStorage.setItem(OWNER_ID_STORAGE_KEY, key); }
+        return key;
+      } catch (_) { return "session-owner"; }
+    }
+
+    const isListingOwner = item => Boolean(item && item.ownerKey && String(item.ownerKey) === String(getOrCreateOwnerKey()));
+
+    function updateClockAndDates() {
+      const now = new Date();
+      const clockEl = document.getElementById("liveClockDisplay");
+      const gregEl = document.getElementById("liveGregorianDateDisplay");
+      const hijriEl = document.getElementById("liveHijriDateDisplay");
+      if (clockEl) { try { clockEl.textContent = `الساعة: ${now.toLocaleTimeString("ar-YE", { hour: "2-digit", minute: "2-digit", second: "2-digit", hour12: true })}`; } catch (_) { clockEl.textContent = `الساعة: ${now.toLocaleTimeString("ar")}`; } }
+      if (gregEl) { try { gregEl.textContent = `التاريخ: ${now.toLocaleDateString("ar-YE", { weekday: "long", year: "numeric", month: "long", day: "numeric" })}`; } catch (_) { gregEl.textContent = `التاريخ: ${now.toLocaleDateString("ar")}`; } }
+      if (hijriEl) { try { hijriEl.textContent = `الهجري: ${new Intl.DateTimeFormat("ar-SA-u-ca-islamic", { weekday: "long", year: "numeric", month: "long", day: "numeric" }).format(now)}`; } catch (_) { hijriEl.textContent = `الهجري: ${now.toLocaleDateString("ar")}`; } }
+    }
+
+    function applyScreenCaptureDeterrence() {
+      window.addEventListener("keydown", e => {
+        if (e.key === "PrintScreen" || (e.ctrlKey && e.shiftKey && ["I", "i", "J", "j", "S", "s"].includes(e.key)) || (e.ctrlKey && ["u", "U", "s", "S"].includes(e.key))) {
+          try { e.preventDefault(); } catch (_) {}
+        }
+      });
+      document.addEventListener("contextmenu", e => { const tag = (e.target && e.target.tagName ? e.target.tagName : "").toLowerCase(); if (tag !== "input" && tag !== "textarea") e.preventDefault(); });
+      document.addEventListener("visibilitychange", () => { document.body.style.opacity = document.hidden ? "0.2" : "1"; });
+    }
+
+    function loadTickerText() { try { const s = localStorage.getItem(TICKER_STORAGE_KEY); return (s && String(s).trim()) ? String(s).trim() : DEFAULT_TICKER_TEXT; } catch (_) { return DEFAULT_TICKER_TEXT; } }
+    function applyTickerText(t) { const el = document.getElementById("newsTickerText"); if (el) el.textContent = String(t || "").trim() || DEFAULT_TICKER_TEXT; }
+    function syncAdminTickerUI() { const el = document.getElementById("adminTickerInput"); if (el) el.value = loadTickerText(); }
+    function saveAdminTicker() {
+      const val = String((document.getElementById("adminTickerInput") || {}).value || "").trim();
+      if (!val) return setStatusMsg("adminTickerStatus", "اكتب نص الخبر أولاً قبل الحفظ.", "#c62828");
+      try { localStorage.setItem(TICKER_STORAGE_KEY, val); } catch (_) {}
+      applyTickerText(val);
+      setStatusMsg("adminTickerStatus", "تم حفظ خبر الشريط الإخباري وتحديثه.", "#14532d");
+    }
+    function resetAdminTicker() {
+      try { localStorage.removeItem(TICKER_STORAGE_KEY); } catch (_) {}
+      applyTickerText(DEFAULT_TICKER_TEXT); syncAdminTickerUI();
+      setStatusMsg("adminTickerStatus", "تمت استعادة النص الافتراضي للشريط الإخباري.", "#14532d");
+    }
+
+    function openContactPageModal() { setStatusMsg("viewerMsgStatus", ""); renderViewerRepliesSection(); const m = document.getElementById("contactPageModal"); if (m) m.style.display = "flex"; }
+    function closeContactPageModal() { const m = document.getElementById("contactPageModal"); if (m) m.style.display = "none"; }
+
+    function handleSubmitViewerMessage(event) {
+      event.preventDefault();
+      const senderName = String((document.getElementById("viewerMsgName") || {}).value || "").trim();
+      const senderPhone = String((document.getElementById("viewerMsgPhone") || {}).value || "").trim();
+      const listingRef = String((document.getElementById("viewerMsgListingRef") || {}).value || "").trim();
+      const textEl = document.getElementById("viewerMsgText"), refEl = document.getElementById("viewerMsgListingRef");
+      const messageText = String(textEl ? textEl.value : "").trim();
+      if (!senderName || !senderPhone || !messageText) return setStatusMsg("viewerMsgStatus", "يرجى إدخال الاسم ورقم الهاتف ونص الرسالة.", "#c62828");
+      const msgs = loadViewerMessages();
+      msgs.unshift({ id: "msg-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7), senderName, senderPhone, listingRef, messageText, createdAt: formatNowDateTimeArabic(), adminReply: "", repliedAt: "" });
+      saveViewerMessages(msgs);
+      if (textEl) textEl.value = ""; if (refEl) refEl.value = "";
+      setStatusMsg("viewerMsgStatus", "تم إرسال رسالتك إلى الإدارة بنجاح، وسيظهر رد الإدارة هنا بعد الرد عليه.", "#14532d");
+      renderViewerRepliesSection();
+      if (isAdminLoggedIn) renderAdminViewerMessages();
+    }
+
+    function renderViewerRepliesSection() {
+      const container = document.getElementById("viewerRepliesList");
+      if (!container) return;
+      const msgs = loadViewerMessages().filter(m => m && String(m.adminReply || "").trim());
+      if (!msgs.length) { container.innerHTML = `<div style="font-size:0.84rem;color:#4b5563;">لا توجد ردود من الإدارة حتى الآن.</div>`; return; }
+      container.innerHTML = msgs.slice(0, 15).map(m => `<div class="viewer-msg-item" style="margin-bottom:8px;"><div class="viewer-msg-meta">المشاهد: ${escapeHtml(m.senderName || "مشاهد")} ${m.listingRef ? `(${escapeHtml(m.listingRef)})` : ""} — ${escapeHtml(m.createdAt || "")}</div><div class="viewer-msg-body">رسالتك: ${escapeHtml(m.messageText || "")}</div><div class="admin-reply-display">رد الإدارة (${escapeHtml(m.repliedAt || "")}): ${escapeHtml(m.adminReply)}</div></div>`).join("");
+    }
+
+    function renderAdminViewerMessages() {
+      const container = document.getElementById("adminViewerMessagesList");
+      if (!container) return;
+      const msgs = loadViewerMessages();
+      if (!msgs.length) { container.innerHTML = `<div style="font-size:0.85rem;color:#475569;">لا توجد رسائل واردة من المشاهدين حالياً.</div>`; return; }
+      container.innerHTML = msgs.map(m => {
+        const safeId = escapeHtml(String(m.id || "")), existingReply = String(m.adminReply || "").trim();
+        return `<div class="viewer-msg-item"><div class="viewer-msg-meta">من: ${escapeHtml(m.senderName || "مشاهد")} | هاتف: ${escapeHtml(m.senderPhone || "-")}${m.listingRef ? ` | مرجع: ${escapeHtml(m.listingRef)}` : ""}| ${escapeHtml(m.createdAt || "")}</div><div class="viewer-msg-body">${escapeHtml(m.messageText || "")}</div>${existingReply ? `<div class="admin-reply-display">الرد الحالي (${escapeHtml(m.repliedAt || "")}): ${escapeHtml(existingReply)}</div>` : ""}<label for="adminReplyInput-${safeId}">الرد على المشاهد</label><textarea id="adminReplyInput-${safeId}" rows="2" placeholder="اكتب ردك على هذا المشاهد...">${escapeHtml(existingReply)}</textarea><div class="row-flex"><button type="button" class="btn-success" onclick="saveAdminReplyToViewer('${safeId}')">حفظ وإرسال الرد</button><button type="button" class="btn-danger" onclick="deleteViewerMessage('${safeId}')">حذف الرسالة</button></div></div>`;
+      }).join("");
+    }
+
+    function saveAdminReplyToViewer(messageId) {
+      const replyText = String((document.getElementById(`adminReplyInput-${messageId}`) || {}).value || "").trim();
+      if (!replyText) return alert("اكتب نص الرد أولاً قبل الحفظ.");
+      const msgs = loadViewerMessages(), idx = msgs.findIndex(m => String(m.id) === String(messageId));
+      if (idx === -1) return;
+      msgs[idx].adminReply = replyText; msgs[idx].repliedAt = formatNowDateTimeArabic();
+      saveViewerMessages(msgs); renderAdminViewerMessages(); renderViewerRepliesSection();
+      alert("تم حفظ الرد وإظهاره للمشاهد.");
+    }
+
+    function deleteViewerMessage(messageId) {
+      saveViewerMessages(loadViewerMessages().filter(m => String(m.id) !== String(messageId)));
+      renderAdminViewerMessages(); renderViewerRepliesSection();
+    }
+
+    function loadTopAd300x250Config() { const p = readJson(TOP_AD_300X250_STORAGE_KEY, null); return { enabled: p && p.enabled === "hidden" ? "hidden" : "active", rawCode: p && typeof p.rawCode === "string" ? p.rawCode : "" }; }
+    const saveTopAd300x250ConfigObj = cfg => writeJson(TOP_AD_300X250_STORAGE_KEY, cfg);
+
+    function renderTopHeaderAd300x250() {
+      const sectionEl = document.getElementById("topHeaderAdSection"), mountEl = document.getElementById("topHeaderAdMount");
+      if (!sectionEl || !mountEl) return;
+      const cfg = loadTopAd300x250Config();
+      if (cfg.enabled === "hidden") return sectionEl.classList.add("hidden");
+      sectionEl.classList.remove("hidden");
+      const code = String(cfg.rawCode || "").trim();
+      mountEl.innerHTML = "";
+      if (!code) { const ph = document.createElement("div"); ph.className = "top-ad-300x250-placeholder"; ph.textContent = "مساحة إعلانية 300×250 — يمكن إضافتها أو تعديلها من لوحة الأدمن"; return mountEl.appendChild(ph); }
+      if (/^https?:\/\/\S+\.(png|jpe?g|webp|gif)(\?\S*)?$/i.test(code)) { const img = document.createElement("img"); img.src = code; img.alt = "إعلان 300x250"; return mountEl.appendChild(img); }
+      const temp = document.createElement("div"); temp.innerHTML = code;
+      Array.from(temp.childNodes).filter(n => !(n.tagName && n.tagName.toLowerCase() === "script")).forEach(n => mountEl.appendChild(n.cloneNode(true)));
+      temp.querySelectorAll("script").forEach(oldScript => {
+        const ns = document.createElement("script");
+        Array.from(oldScript.attributes).forEach(a => ns.setAttribute(a.name, a.value));
+        if (oldScript.textContent) ns.textContent = oldScript.textContent;
+        mountEl.appendChild(ns);
+      });
+    }
+
+    function syncAdminTopAdUI() { const c = loadTopAd300x250Config(); if (document.getElementById("adminTopAdEnabledSelect")) document.getElementById("adminTopAdEnabledSelect").value = c.enabled; if (document.getElementById("adminTopAdCodeInput")) document.getElementById("adminTopAdCodeInput").value = c.rawCode; }
+    function saveAdminTopAdConfig() {
+      const enabled = (document.getElementById("adminTopAdEnabledSelect") || {}).value === "hidden" ? "hidden" : "active";
+      const rawCode = String((document.getElementById("adminTopAdCodeInput") || {}).value || "").trim();
+      saveTopAd300x250ConfigObj({ enabled, rawCode }); renderTopHeaderAd300x250();
+      setStatusMsg("adminTopAdStatus", enabled === "hidden" ? "تم حفظ الإعداد وإخفاء لوحة الإعلانات العلوية (300×250)." : "تم حفظ وتطبيق لوحة الإعلانات العلوية (300×250) بنجاح.", "#14532d");
+    }
+    function clearAdminTopAdConfig() {
+      if (document.getElementById("adminTopAdCodeInput")) document.getElementById("adminTopAdCodeInput").value = "";
+      const enabled = (document.getElementById("adminTopAdEnabledSelect") || {}).value === "hidden" ? "hidden" : "active";
+      saveTopAd300x250ConfigObj({ enabled, rawCode: "" }); renderTopHeaderAd300x250();
+      setStatusMsg("adminTopAdStatus", "تم مسح محتوى إعلان 300×250 العلوي.", "#14532d");
+    }
+
+    function getSavedOrTypedToken() {
+      const inputEl = document.getElementById("adminGhTokenInput");
+      const typed = sanitizeTokenValue(inputEl ? inputEl.value : "");
+      let saved = ""; try { saved = sanitizeTokenValue(localStorage.getItem(GH_TOKEN_STORAGE) || ""); } catch (_) {}
+      const activeToken = typed || saved;
+      if (activeToken) { try { localStorage.setItem(GH_TOKEN_STORAGE, activeToken); } catch (_) {} if (inputEl && !typed) inputEl.value = activeToken; }
+      return activeToken;
+    }
+
+    function syncAdminTokenUI(keepCurrentInput = true) {
+      const inputEl = document.getElementById("adminGhTokenInput");
+      let saved = ""; try { saved = sanitizeTokenValue(localStorage.getItem(GH_TOKEN_STORAGE) || ""); } catch (_) {}
+      if (inputEl && !(keepCurrentInput && sanitizeTokenValue(inputEl.value)) && saved) inputEl.value = saved;
+      const currentVal = sanitizeTokenValue(inputEl ? inputEl.value : "") || saved;
+      setStatusMsg("adminGhTokenStatus", currentVal ? "التوكن محفوظ في المتصفح ولن يُمسح تلقائياً." : "أدخل رمز GitHub Token ثم اضغط (حفظ التوكن).", currentVal ? "#14532d" : "#b91c1c");
+    }
+
+    function saveAdminGhToken() {
+      const clean = sanitizeTokenValue((document.getElementById("adminGhTokenInput") || {}).value || "");
+      if (!clean) return setStatusMsg("adminGhTokenStatus", "الخانة فارغة، ألصق رمز التوكن أولاً.", "#c62828");
+      try { localStorage.setItem(GH_TOKEN_STORAGE, clean); } catch (_) {}
+      if (document.getElementById("adminGhTokenInput")) document.getElementById("adminGhTokenInput").value = clean;
+      setStatusMsg("adminGhTokenStatus", "تم حفظ التوكن بنجاح.", "#14532d");
+    }
+
+    function clearAdminGhToken() { try { localStorage.removeItem(GH_TOKEN_STORAGE); } catch (_) {} if (document.getElementById("adminGhTokenInput")) document.getElementById("adminGhTokenInput").value = ""; syncAdminTokenUI(false); }
+    function toggleTokenVisibility() { const el = document.getElementById("adminGhTokenInput"); if (el) el.type = el.type === "password" ? "text" : "password"; }
+
+    function openAdminCodeModal() {
+      const modal = document.getElementById("adminCodeModal"), inputEl = document.getElementById("adminPasscodeInput");
+      if (inputEl) inputEl.value = ""; setStatusMsg("adminCodeMsg", "");
+      if (modal) modal.style.display = "flex";
+      setTimeout(() => { if (inputEl) inputEl.focus(); }, 60);
+    }
+    function closeAdminCodeModal() { const m = document.getElementById("adminCodeModal"); if (m) m.style.display = "none"; }
+
+    async function verifyAdminPasscode() {
+      const entered = String((document.getElementById("adminPasscodeInput") || {}).value || "").trim();
+      let isMatch = entered === "9270268911";
+      try { if (!isMatch && window.crypto && window.crypto.subtle && typeof TextEncoder !== "undefined") isMatch = (await computeSha256Hex(entered)) === ADMIN_KEY_DIGEST; } catch (_) {}
+      if (!isMatch) return setStatusMsg("adminCodeMsg", "شفرة الأدمن غير صحيحة.", "#c62828");
+      isAdminLoggedIn = true; closeAdminCodeModal();
+      const panel = document.getElementById("adminPanel"); if (panel) panel.classList.remove("hidden");
+      syncAdminTokenUI(true); syncAdminTickerUI(); syncAdminTopAdUI(); renderAdminViewerMessages(); renderAdminStats(); renderListings();
+    }
+
+    function lockAdminPanel() { isAdminLoggedIn = false; const p = document.getElementById("adminPanel"); if (p) p.classList.add("hidden"); renderListings(); }
+    function toggleAdminPanel() {
+      const p = document.getElementById("adminPanel"); if (!p) return;
+      if (!p.classList.contains("hidden")) return lockAdminPanel();
+      if (isAdminLoggedIn) { p.classList.remove("hidden"); syncAdminTokenUI(true); syncAdminTickerUI(); syncAdminTopAdUI(); renderAdminViewerMessages(); renderAdminStats(); renderListings(); }
+      else openAdminCodeModal();
+    }
+
+    function setUploadButtonsState(isUploading) {
+      ["startUploadBtn", "adminStartUploadBtn", "adminTopAdUploadBtn"].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = Boolean(isUploading); });
+      ["cancelUploadBtn", "adminCancelUploadBtn", "adminTopAdCancelUploadBtn"].forEach(id => { const b = document.getElementById(id); if (b) b.disabled = !Boolean(isUploading); });
+    }
+
+    function cancelImageUpload() {
+      isUploadCancelled = true;
+      if (activeUploadTimer) { clearTimeout(activeUploadTimer); activeUploadTimer = null; }
+      if (activeUploadXhr) { try { activeUploadXhr.abort(); } catch (_) {} activeUploadXhr = null; }
+      ["uploadMsg", "adminUploadMsg", "adminTopAdUploadMsg"].forEach(id => setStatusMsg(id, "تم إيقاف التحميل.", "#b91c1c"));
+      setUploadButtonsState(false); syncAdminTokenUI(true);
+    }
+
+    function readFileAsBase64Direct(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-
-        reader.onload = (event) => {
-          const img = new Image();
-
-          img.onload = () => {
-            let width = img.width;
-            let height = img.height;
-
-            if (width > maxWidth) {
-              height = Math.round((height * maxWidth) / width);
-              width = maxWidth;
-            }
-
-            const canvas = document.createElement("canvas");
-            canvas.width = width;
-            canvas.height = height;
-
-            const ctx = canvas.getContext("2d");
-            ctx.drawImage(img, 0, 0, width, height);
-
-            const dataUrl = canvas.toDataURL("image/jpeg", quality);
-            const base64Content = dataUrl.split(",")[1];
-
-            resolve({
-              base64: base64Content,
-              mimeType: "image/jpeg",
-              extension: "jpg"
-            });
-          };
-
-          img.onerror = () => reject(new Error("تعذر قراءة الصورة"));
-          img.src = event.target.result;
+        reader.onload = () => {
+          const r = String(reader.result || ""), idx = r.indexOf(",");
+          const ext = ((file.name || "").split(".").pop() || "jpg").replace(/[^a-zA-Z0-9]/g, "").toLowerCase() || "jpg";
+          resolve({ base64: idx !== -1 ? r.slice(idx + 1) : r, ext });
         };
-
-        reader.onerror = () => reject(new Error("تعذر قراءة الملف"));
+        reader.onerror = () => reject(new Error("تعذر قراءة ملف الصورة من الجهاز."));
         reader.readAsDataURL(file);
       });
     }
 
-    async function ghRequest(path, options = {}) {
-      const url = `https://api.github.com/repos/${state.owner}/${state.repo}/contents/${path}`;
-      const headers = {
-        Accept: "application/vnd.github+json",
-        ...(options.headers || {})
-      };
-
-      if (state.token) {
-        headers.Authorization = `Bearer ${state.token}`;
-      }
-
-      const res = await fetch(url, { ...options, headers });
-      if (!res.ok) {
-        const errData = await res.json().catch(() => ({}));
-        throw new Error(errData.message || `خطأ GitHub API (${res.status})`);
-      }
-      return res.json();
+    // دالة ضغط الصور تلقائياً قبل الرفع (تُرجع base64 وmimeType وextension وتعمل لرفع العروض والإعلانات)
+    function compressImageFile(file, maxWidth = MAX_IMAGE_WIDTH, quality = IMAGE_JPEG_QUALITY, maxHeight = MAX_IMAGE_HEIGHT) {
+      return new Promise((resolve, reject) => {
+        if (!file || !/^image\//i.test(file.type || "") || /image\/svg\+xml/i.test(file.type || "")) {
+          readFileAsBase64Direct(file)
+            .then(res => resolve({ base64: res.base64, mimeType: file && file.type ? file.type : "application/octet-stream", extension: res.ext }))
+            .catch(reject);
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = event => {
+          const img = new Image();
+          img.onload = () => {
+            let width = img.naturalWidth || img.width || maxWidth;
+            let height = img.naturalHeight || img.height || maxHeight;
+            const limitW = maxWidth || MAX_IMAGE_WIDTH;
+            const limitH = maxHeight || limitW;
+            if (width > limitW || height > limitH) {
+              const ratio = Math.min(limitW / width, limitH / height);
+              width = Math.max(1, Math.round(width * ratio));
+              height = Math.max(1, Math.round(height * ratio));
+            }
+            const canvas = document.createElement("canvas");
+            canvas.width = width;
+            canvas.height = height;
+            const ctx = canvas.getContext("2d");
+            if (!ctx) {
+              readFileAsBase64Direct(file)
+                .then(res => resolve({ base64: res.base64, mimeType: file.type || "image/jpeg", extension: res.ext }))
+                .catch(reject);
+              return;
+            }
+            ctx.fillStyle = "#ffffff";
+            ctx.fillRect(0, 0, width, height);
+            ctx.drawImage(img, 0, 0, width, height);
+            const safeQuality = Math.min(0.95, Math.max(0.2, Number(quality) || IMAGE_JPEG_QUALITY));
+            const dataUrl = canvas.toDataURL("image/jpeg", safeQuality);
+            const idx = dataUrl.indexOf(",");
+            resolve({
+              base64: idx !== -1 ? dataUrl.slice(idx + 1) : dataUrl,
+              mimeType: "image/jpeg",
+              extension: "jpg"
+            });
+          };
+          img.onerror = () => reject(new Error("تعذر تحميل الصورة للضغط."));
+          img.src = String(event.target && event.target.result ? event.target.result : "");
+        };
+        reader.onerror = () => reject(new Error("تعذر قراءة الصورة للضغط."));
+        reader.readAsDataURL(file);
+      });
     }
 
-    async function fetchListings() {
+    async function compressImageFileForUpload(file, customMaxW = MAX_IMAGE_WIDTH, customMaxH = MAX_IMAGE_HEIGHT) {
+      return await compressImageFile(file, customMaxW, IMAGE_JPEG_QUALITY, customMaxH);
+    }
+
+    function xhrPutGitHubFile(url, token, authPrefix, payload) {
+      return new Promise((resolve, reject) => {
+        const xhr = new XMLHttpRequest(); activeUploadXhr = xhr;
+        xhr.open("PUT", url, true);
+        xhr.setRequestHeader("Authorization", `${authPrefix} ${token}`);
+        xhr.setRequestHeader("Accept", "application/vnd.github+json");
+        xhr.setRequestHeader("Content-Type", "application/json");
+        activeUploadTimer = setTimeout(() => { try { xhr.abort(); } catch (_) {} reject(new Error("انتهت مهلة الاتصال بـ GitHub (30 ثانية).")); }, 30000);
+        xhr.onload = () => {
+          if (activeUploadTimer) { clearTimeout(activeUploadTimer); activeUploadTimer = null; }
+          activeUploadXhr = null;
+          let parsed = null; try { parsed = JSON.parse(xhr.responseText || "{}"); } catch (_) {}
+          resolve({ ok: xhr.status >= 200 && xhr.status < 300, status: xhr.status, data: parsed, rawText: xhr.responseText || "" });
+        };
+        xhr.onerror = () => { if (activeUploadTimer) { clearTimeout(activeUploadTimer); activeUploadTimer = null; } activeUploadXhr = null; reject(new Error("تعذر الوصول إلى api.github.com (تحقق من الاتصال بالإنترنت أو المتصفح).")); };
+        xhr.onabort = () => { if (activeUploadTimer) { clearTimeout(activeUploadTimer); activeUploadTimer = null; } activeUploadXhr = null; reject(new Error("تم إلغاء عملية الرفع.")); };
+        xhr.send(JSON.stringify(payload));
+      });
+    }
+
+    async function putFileWithRetry(endpoint, token, payload) {
+      let res = await xhrPutGitHubFile(endpoint, token, "Bearer", payload);
+      if (!res.ok && res.status === 401 && !isUploadCancelled) res = await xhrPutGitHubFile(endpoint, token, "token", payload);
+      return res;
+    }
+
+    async function uploadTopAdImageFromPhone() {
+      const fileEl = document.getElementById("adminTopAdFileUpload"), codeEl = document.getElementById("adminTopAdCodeInput"), enabledEl = document.getElementById("adminTopAdEnabledSelect");
+      if (!fileEl || !fileEl.files || !fileEl.files.length) return setStatusMsg("adminTopAdUploadMsg", "اختر صورة الإعلان من الهاتف أولاً.", "#c62828");
+      const token = getSavedOrTypedToken();
+      if (!token) return setStatusMsg("adminTopAdUploadMsg", "أدخل التوكن في لوحة الأدمن واضغط حفظ التوكن أولاً.", "#c62828");
+      isUploadCancelled = false; setUploadButtonsState(true);
+      setStatusMsg("adminTopAdUploadMsg", "جاري ضغط ورفع صورة الإعلان من الهاتف...", "#0b3c8a");
       try {
-        const res = await fetch(`${LISTINGS_PATH}?t=${Date.now()}`);
-        if (!res.ok) throw new Error("تعذر تحميل listings.json");
-        const data = await res.json();
-        state.listings = Array.isArray(data) ? data : [];
+        const fileInfo = await compressImageFile(fileEl.files[0], 300, IMAGE_JPEG_QUALITY, 250);
+        if (isUploadCancelled) return;
+        const fileName = `${Date.now()}-ad-300x250.${fileInfo.extension}`;
+        const endpoint = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_FOLDER}/${fileName}`;
+        const res = await putFileWithRetry(endpoint, token, { message: `Upload ad image ${fileName}`, content: fileInfo.base64, branch: GH_BRANCH });
+        if (!res.ok) throw new Error(`فشل رفع صورة الإعلان (كود ${res.status}): ${(res.data && res.data.message) || res.rawText || "تحقق من صلاحيات التوكن"}`);
+        const directRaw = (res.data && res.data.content && res.data.content.download_url) || `https://raw.githubusercontent.com/${GH_ACCOUNT}/${GH_PROJECT}/${GH_BRANCH}/${GH_FOLDER}/${fileName}`;
+        if (codeEl) codeEl.value = directRaw;
+        saveTopAd300x250ConfigObj({ enabled: enabledEl && enabledEl.value === "hidden" ? "hidden" : "active", rawCode: directRaw });
+        renderTopHeaderAd300x250(); fileEl.value = "";
+        setStatusMsg("adminTopAdUploadMsg", "تم ضغط وتحميل صورة الإعلان من الهاتف وتطبيقها في اللوحة 300×250 بنجاح.", "#1b5e20");
       } catch (err) {
-        state.listings = [];
+        if (!isUploadCancelled) setStatusMsg("adminTopAdUploadMsg", (err && err.message) || "تعذر تحميل صورة الإعلان.", "#c62828");
+      } finally {
+        activeUploadXhr = null; if (activeUploadTimer) { clearTimeout(activeUploadTimer); activeUploadTimer = null; }
+        setUploadButtonsState(false); syncAdminTokenUI(true);
       }
-      renderListings();
+    }
+
+    async function uploadSelectedImagesToGitHub(source = "modal") {
+      const isAdmin = source === "admin";
+      const fileEl = document.getElementById(isAdmin ? "adminItemFileUpload" : "itemFileUpload");
+      const imgsEl = document.getElementById(isAdmin ? "adminItemImages" : "itemImages");
+      const msgId = isAdmin ? "adminUploadMsg" : "uploadMsg";
+      if (!fileEl || !fileEl.files || !fileEl.files.length) return setStatusMsg(msgId, "اختر صورة أو أكثر أولاً.", "#c62828");
+      const token = getSavedOrTypedToken();
+      if (!token) return setStatusMsg(msgId, "أدخل التوكن في لوحة الأدمن واضغط حفظ التوكن أولاً.", "#c62828");
+      isUploadCancelled = false; setUploadButtonsState(true); setStatusMsg(msgId, "", "#0b3c8a");
+      const uploadedUrls = [];
+      try {
+        for (let i = 0; i < fileEl.files.length; i++) {
+          if (isUploadCancelled) break;
+          setStatusMsg(msgId, `جاري ضغط ورفع الصورة ${i + 1} من ${fileEl.files.length}...`, "#0b3c8a");
+          const fileInfo = await compressImageFile(fileEl.files[i], MAX_IMAGE_WIDTH, IMAGE_JPEG_QUALITY, MAX_IMAGE_HEIGHT);
+          if (isUploadCancelled) break;
+          const fileName = `${Date.now()}-${i + 1}-aqar.${fileInfo.extension}`;
+          const endpoint = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_FOLDER}/${fileName}`;
+          const res = await putFileWithRetry(endpoint, token, { message: `Upload compressed ${fileName}`, content: fileInfo.base64, branch: GH_BRANCH });
+          if (!res.ok) throw new Error(`فشل الرفع للصورة ${i + 1} (كود ${res.status}): ${(res.data && res.data.message) || res.rawText || "تحقق من صلاحيات التوكن على المستودع daiemCo/daiemCo"}`);
+          uploadedUrls.push((res.data && res.data.content && res.data.content.download_url) || `https://raw.githubusercontent.com/${GH_ACCOUNT}/${GH_PROJECT}/${GH_BRANCH}/${GH_FOLDER}/${fileName}`);
+        }
+        if (uploadedUrls.length && imgsEl) {
+          const existing = imgsEl.value.split(/\n+/).map(s => s.trim()).filter(Boolean);
+          imgsEl.value = existing.concat(uploadedUrls).join("\n");
+        }
+        if (!isUploadCancelled) { fileEl.value = ""; setStatusMsg(msgId, `تم ضغط ورفع ${uploadedUrls.length} صورة بنجاح وإضافة روابطها للعرض.`, "#1b5e20"); }
+      } catch (err) {
+        if (!isUploadCancelled) setStatusMsg(msgId, (err && err.message) || "تعذر رفع الصور.", "#c62828");
+      } finally {
+        activeUploadXhr = null; if (activeUploadTimer) { clearTimeout(activeUploadTimer); activeUploadTimer = null; }
+        setUploadButtonsState(false); syncAdminTokenUI(true);
+      }
+    }
+
+    function numberToArabicWordsUpTo3Digits(num) {
+      const n = Number(num);
+      if (!Number.isInteger(n) || n < 0 || n > 999) return null;
+      if (n === 0) return "صفر";
+      const ones = ["", "واحد", "اثنان", "ثلاثة", "أربعة", "خمسة", "ستة", "سبعة", "ثمانية", "تسعة"];
+      const teens = ["عشرة", "أحد عشر", "اثنا عشر", "ثلاثة عشر", "أربعة عشر", "خمسة عشر", "ستة عشر", "سبعة عشر", "ثمانية عشر", "تسعة عشر"];
+      const tens = ["", "", "عشرون", "ثلاثون", "أربعون", "خمسون", "ستون", "سبعون", "ثمانون", "تسعون"];
+      const hundreds = ["", "مئة", "مئتان", "ثلاث مئة", "أربع مئة", "خمس مئة", "ست مئة", "سبع مئة", "ثمان مئة", "تسع مئة"];
+      const h = Math.floor(n / 100), rem = n % 100, parts = [];
+      if (h > 0) parts.push(hundreds[h]);
+      if (rem > 0) {
+        if (rem < 10) parts.push(ones[rem]);
+        else if (rem < 20) parts.push(teens[rem - 10]);
+        else { const u = rem % 10, t = Math.floor(rem / 10); parts.push(u > 0 ? `${ones[u]} و${tens[t]}` : tens[t]); }
+      }
+      return parts.join(" و");
+    }
+
+    function convertShortNumbersInTextToWords(rawText) {
+      const convertedList = [];
+      const text = normalizeArabicDigits(String(rawText || "")).replace(/(?<!\d)(\d+)(?!\d)/g, m => {
+        if (m.length <= 3) { const w = numberToArabicWordsUpTo3Digits(Number(m)); if (w) { convertedList.push(`${m} ← ${w}`); return w; } }
+        return m;
+      });
+      return { text, convertedList };
+    }
+
+    function parseNumericAmountWithUnits(rawPriceText) {
+      const norm = normalizeArabicDigits(String(rawPriceText || "")).toLowerCase();
+      const numMatch = norm.match(/(\d+(?:,\d{3})*(?:\.\d+)?|\d+(?:\.\d+)?)/);
+      if (!numMatch || !numMatch[1]) return 0;
+      let baseNum = Number(numMatch[1].replace(/,/g, ""));
+      if (Number.isNaN(baseNum)) return 0;
+      if (/مليون/i.test(norm)) baseNum *= 1000000;
+      else if (/(ألف|الف)/i.test(norm) && baseNum < 10000) baseNum *= 1000;
+      return baseNum;
+    }
+
+    function buildOathAndDallahMessage(priceText) {
+      const norm = normalizeArabicDigits(String(priceText || "").trim()).replace(/[أإآ]/g, "ا").replace(/ى/g, "ي").replace(/ة/g, "ه").toLowerCase();
+      const amount = parseNumericAmountWithUnits(norm);
+      const bankNote = " — رقم الحساب البنكي: 22846 - بنك عدن الأول";
+      if (/دولار|\$|usd/i.test(norm)) {
+        const dallahUsd = amount > 1000 ? Math.max(1, Math.round(amount / 1000)) : 10;
+        return { statement: `أقسم بالله أن أدفع ${dallahUsd} دولار كدلالة للموقع إذا تمت البيعة${bankNote}`, detail: `${amount > 1000 ? "لأن المبلغ أكبر من ألف دولار (دولار واحد عن كل ألف دولار)" : "لأن المبلغ أقل من ألف دولار (10 دولار عمولة الموقع)"} — دلالة الموقع: ${dallahUsd} دولار${bankNote}` };
+      }
+      if (/سعودي|ريال\s*سعودي|ر\.س|sar/i.test(norm) || /(?:^|[\s\d٠-٩\-])س(?:$|[\s\.\,\!؛:،])/i.test(norm)) {
+        const dallahSar = amount > 10000 ? Math.max(5, Math.round((amount / 1000) * 5)) : 30;
+        return { statement: `أقسم بالله أن أدفع ${dallahSar} ريال سعودي كدلالة للموقع إذا تمت البيعة${bankNote}`, detail: `${amount > 10000 ? "لأن المبلغ بعد 10,000 ريال سعودي (5 ريال سعودي عن كل ألف ريال سعودي)" : "لأن المبلغ ضمن حد أقل من 1000 إلى 10,000 ريال سعودي (30 ريال سعودي)"} — دلالة الموقع: ${dallahSar} ريال سعودي${bankNote}` };
+      }
+      if (amount > 0 && amount < 1000000) return { statement: `أقسم بالله أن أدفع عشرة ألف ريال يمني كدلالة للموقع إذا تمت البيعة${bankNote}`, detail: `لأن المبلغ أقل من مليون ريال يمني (10,000 ريال يمني عمولة الموقع)${bankNote}` };
+      const dallahYer = (amount > 1000000 ? Math.max(1, Math.round(amount / 1000000)) : 1) * 1000;
+      return { statement: `أقسم بالله أن أدفع ${dallahYer.toLocaleString("en-US")} ريال يمني كدلالة للموقع إذا تمت البيعة${bankNote}`, detail: `لأن المبلغ أكثر من مليون ريال يمني (1,000 ريال عن كل مليون دلالة للموقع = ${dallahYer.toLocaleString("en-US")} ريال يمني)${bankNote}` };
+    }
+
+    function extractFromDescriptionText(rawText, convertShortNumsToWords = false) {
+      const normalized = normalizeArabicDigits(String(rawText || ""));
+      let extractedPhone = "", extractedPrice = "", extractedType = "", extractedTitle = "", extractedArea = "";
+      const phoneMatches = normalized.match(/\b(?:00967|\+?967|0)?(7[01378]\d{7}|\d{7,12})\b/g) || [];
+      for (const c of phoneMatches) { const d = c.replace(/\D/g, ""); if (/^7[01378]\d{7}$/.test(d)) { extractedPhone = d; break; } }
+      if (!extractedPhone && phoneMatches.length) { const d = phoneMatches[phoneMatches.length - 1].replace(/\D/g, ""); if (d.length >= 7 && d.length <= 12) extractedPhone = d; }
+      for (const line of normalized.split(/\r?\n/)) {
+        const cleanLine = line.trim();
+        if (cleanLine && /(السعر|سعر|المبلغ|مبلغ|بمبلغ|سعودي|ريال|دولار|الف|ألف|مليون)/i.test(cleanLine)) {
+          const numMatch = cleanLine.match(/(\d[\d,\.]*)/);
+          if (numMatch && numMatch[1] && (!extractedPhone || !numMatch[1].trim().includes(extractedPhone))) {
+            const cur = cleanLine.match(/(سعودي|ريال\s*يمني|ريال|دولار|الف|ألف|مليون)/i);
+            extractedPrice = cur ? `${numMatch[1].trim()} ${cur[1]}` : numMatch[1].trim(); break;
+          }
+        }
+      }
+      if (/إيجار|ايجار|للايجار|للإيجار|شهري|سنوي/i.test(normalized)) extractedType = "إيجار";
+      else if (/بيع|للبيع/i.test(normalized)) extractedType = "بيع";
+      const kindMatch = normalized.match(/(بقعة|بقعه|شقة|شقه|أرض|ارض|سيارة|سياره|عمارة|عماره|فلة|فله|محل|مزرعة|مزرعه|باص|صالون|دينا|هايلكس)/i);
+      if (kindMatch && kindMatch[1]) { const k = kindMatch[1].replace(/ه$/, "ة"); extractedTitle = extractedType ? `${k} ${extractedType}` : k; }
+      const areaMatch = normalized.match(/(الحسوة|كريتر|المعلا|المنصورة|خورمكسر|الشيخ\s*عثمان|دار\s*سعد|البريقة|صيرة|التواهي|القلوعة|جولة\s*الكثيري)/i);
+      if (areaMatch && areaMatch[1]) extractedArea = /عدن/i.test(normalized) ? `${areaMatch[1]} - عدن` : areaMatch[1];
+      let cleanedDesc = normalized;
+      if (extractedPhone) cleanedDesc = cleanedDesc.replace(new RegExp(extractedPhone.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), " ");
+      if (extractedPrice) { const pn = extractedPrice.replace(/[^\d,\.]/g, ""); if (pn) cleanedDesc = cleanedDesc.replace(new RegExp(pn.replace(/[.*+?^${}()|[\]\\]/g, "\\$&"), "g"), " "); }
+      let convertedList = [];
+      if (convertShortNumsToWords) { const conv = convertShortNumbersInTextToWords(cleanedDesc); cleanedDesc = conv.text; convertedList = conv.convertedList; }
+      cleanedDesc = cleanedDesc.replace(/[0-9٠-٩]+/g, " ").replace(/(\bالمساحه|\bالمساحة)\s+(في|x|\*)\s*/gi, " ").replace(/[ \t]+/g, " ").split(/\r?\n/).map(l => l.trim()).filter(l => l && !/^(للتواصل|تواصل|رقم|السعر|المبلغ|المساحه|المساحة)\s*:?$/i.test(l)).join("\n").trim();
+      return { phone: extractedPhone, price: extractedPrice, type: extractedType, title: extractedTitle, area: extractedArea, cleanedDesc, convertedList };
+    }
+
+    function runAutoExtractFromDesc(source = "modal") {
+      const isAdmin = source === "admin";
+      const descEl = document.getElementById(isAdmin ? "adminItemDesc" : "itemDesc"), previewEl = isAdmin ? document.getElementById("adminConvertPreview") : null;
+      if (!descEl) return;
+      if (!descEl.value || !/[0-9٠-٩]/.test(descEl.value)) { if (previewEl) previewEl.textContent = ""; return; }
+      const r = extractFromDescriptionText(descEl.value, isAdmin);
+      const setIfEmpty = (id, val, strip) => { const el = document.getElementById(id); if (el && val && !el.value.trim()) el.value = strip ? stripAllDigits(val) : val; };
+      setIfEmpty(isAdmin ? "adminItemPhone" : "itemPhone", r.phone, false);
+      setIfEmpty(isAdmin ? "adminItemPrice" : "itemPrice", r.price, false);
+      const typeEl = document.getElementById(isAdmin ? "adminItemType" : "itemType"); if (typeEl && r.type) typeEl.value = r.type;
+      setIfEmpty(isAdmin ? "adminItemTitle" : "itemTitle", r.title, true);
+      setIfEmpty(isAdmin ? "adminItemArea" : "itemArea", r.area, true);
+      descEl.value = r.cleanedDesc;
+      if (previewEl) previewEl.textContent = (r.convertedList && r.convertedList.length) ? `تم تحويل الأرقام (حتى 3 خانات) إلى حروف: ${r.convertedList.join(" | ")}` : "";
+    }
+
+    function ensureSerialNumbers(list, persist = true) {
+      if (!Array.isArray(list)) return [];
+      let maxSerial = 0, changed = false;
+      list.forEach(item => { const s = Number(item && item.serialNumber ? item.serialNumber : 0); if (s > maxSerial) maxSerial = s; });
+      for (let i = list.length - 1; i >= 0; i--) {
+        if (!list[i].serialNumber || Number(list[i].serialNumber) <= 0) { list[i].serialNumber = ++maxSerial; changed = true; }
+        if (!list[i].createdAt) { list[i].createdAt = formatListingDateTime(list[i]); changed = true; }
+      }
+      if (changed && persist) saveListingsToLocalOnly(list);
+      return list;
+    }
+
+    function getNextSerialNumber(list) { let m = 0; (list || []).forEach(i => { const s = Number(i && i.serialNumber ? i.serialNumber : 0); if (s > m) m = s; }); return m + 1; }
+    function pruneOldListingsWhenOverLimit(list) {
+      if (!Array.isArray(list) || list.length <= LISTINGS_LIMIT_THRESHOLD) return { list: Array.isArray(list) ? list : [], prunedItems: [] };
+      return { list: list.slice(0, list.length - LISTINGS_PRUNE_BATCH), prunedItems: list.slice(-LISTINGS_PRUNE_BATCH) };
+    }
+
+    async function cleanupPrunedImagesFromGitHub(prunedItems) {
+      if (!Array.isArray(prunedItems) || !prunedItems.length) return;
+      const token = getSavedOrTypedToken(); if (!token) return;
+      const prefix = `https://raw.githubusercontent.com/${GH_ACCOUNT}/${GH_PROJECT}/${GH_BRANCH}/${GH_FOLDER}/`, paths = new Set();
+      prunedItems.forEach(item => (Array.isArray(item && item.images) ? item.images : []).forEach(src => {
+        const c = String(src || "").trim();
+        if (c.startsWith(prefix)) { const fn = c.slice(prefix.length).split("?")[0]; if (fn) paths.add(`${GH_FOLDER}/${fn}`); }
+        else if (c.startsWith(`${GH_FOLDER}/`)) { const fn = c.slice(`${GH_FOLDER}/`.length).split("?")[0]; if (fn) paths.add(`${GH_FOLDER}/${fn}`); }
+      }));
+      for (const fp of paths) {
+        try {
+          const mr = await fetch(`https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${fp}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json" } });
+          if (!mr.ok) continue; const md = await mr.json(); if (!md || !md.sha) continue;
+          await fetch(`https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${fp}`, { method: "DELETE", headers: { Authorization: `Bearer ${token}`, Accept: "application/vnd.github+json", "Content-Type": "application/json" }, body: JSON.stringify({ message: `Prune old listing image ${fp}`, sha: md.sha, branch: GH_BRANCH }) });
+        } catch (_) {}
+      }
+    }
+
+    function loadOathStats() { const p = readJson(OATH_STATS_STORAGE_KEY, {}); return { totalOpens: Number(p && p.totalOpens ? p.totalOpens : 0), totalConfirmed: Number(p && p.totalConfirmed ? p.totalConfirmed : 0), byListing: p && p.byListing && typeof p.byListing === "object" ? p.byListing : {} }; }
+    const saveOathStats = s => writeJson(OATH_STATS_STORAGE_KEY, s);
+    function recordOathOpen() { const s = loadOathStats(); s.totalOpens++; saveOathStats(s); if (isAdminLoggedIn) renderAdminStats(); }
+    function recordOathConfirmed(id) { const s = loadOathStats(); s.totalConfirmed++; const k = String(id || "general"); s.byListing[k] = Number(s.byListing[k] || 0) + 1; saveOathStats(s); if (isAdminLoggedIn) renderAdminStats(); }
+
+    function recordViewsForListings(items) {
+      if (!Array.isArray(items) || !items.length) return;
+      const map = loadEngagementMap(); let changed = false;
+      items.forEach(item => { const k = String(item.id || ""); if (!k || sessionViewedMap[k]) return; sessionViewedMap[k] = true; if (!map[k]) map[k] = { views: 0, likes: 0 }; map[k].views = Number(map[k].views || 0) + 1; changed = true; });
+      if (changed) saveEngagementMap(map);
+    }
+
+    function toggleLikeListing(listingId) {
+      const k = String(listingId || ""); if (!k) return;
+      const userLikes = loadUserLikes(), map = loadEngagementMap();
+      if (!map[k]) map[k] = { views: 0, likes: 0 };
+      if (userLikes[k]) { delete userLikes[k]; map[k].likes = Math.max(0, Number(map[k].likes || 0) - 1); }
+      else { userLikes[k] = true; map[k].likes = Number(map[k].likes || 0) + 1; }
+      saveUserLikes(userLikes); saveEngagementMap(map); renderListings(); if (isAdminLoggedIn) renderAdminStats();
+    }
+
+    function toggleMoreDetails(listingId) { const k = String(listingId || ""); if (k) { expandedDetailsMap[k] = !Boolean(expandedDetailsMap[k]); renderListings(); } }
+    function showMoreListings() { hasClickedMoreAdsUnlocked = true; currentVisibleLimit += LISTINGS_PAGE_SIZE; renderListings(); mountAfterMoreAdsOnce(); }
+    function onSearchOrFilterChange() { currentVisibleLimit = LISTINGS_PAGE_SIZE; renderListings(); }
+
+    function renderPaginationBar(totalFilteredCount, currentlyShownCount) {
+      const barEl = document.getElementById("listingsPaginationBar"); if (!barEl) return;
+      if (!totalFilteredCount) { barEl.innerHTML = ""; return; }
+      const rem = totalFilteredCount - currentlyShownCount;
+      barEl.innerHTML = `${rem > 0 ? `<button type="button" class="load-more-listings-btn" onclick="showMoreListings()">المزيد (${Math.min(LISTINGS_PAGE_SIZE, rem)})</button>` : ""}<div class="pagination-info">عرض ${currentlyShownCount} من أصل ${totalFilteredCount} معروض</div>`;
+    }
+
+    function buildListingShareLink(listingId) {
+      try { return `${window.location.href.split("#")[0].split("?")[0]}?listing=${encodeURIComponent(String(listingId || ""))}`; }
+      catch (_) { return `https://daiemco.github.io/daiemCo/?listing=${encodeURIComponent(String(listingId || ""))}`; }
+    }
+
+    function copyTextToClipboard(text) {
+      if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") return navigator.clipboard.writeText(text).catch(() => fallbackCopyText(text));
+      return fallbackCopyText(text);
+    }
+
+    function fallbackCopyText(text) {
+      return new Promise(resolve => {
+        try { const ta = document.createElement("textarea"); ta.value = text; ta.setAttribute("readonly", ""); ta.style.position = "fixed"; ta.style.opacity = "0"; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); document.body.removeChild(ta); } catch (_) {}
+        resolve();
+      });
+    }
+
+    async function copyListingLink(listingId) {
+      const k = String(listingId || "");
+      await copyTextToClipboard(buildListingShareLink(k));
+      copyFeedbackMap[k] = "تم نسخ رابط المعروض"; renderListings();
+      setTimeout(() => { delete copyFeedbackMap[k]; renderListings(); }, 2000);
+    }
+
+    function renderAdminStats() {
+      const tbody = document.getElementById("adminStatsTableBody"); if (!tbody) return;
+      const listings = loadListings(), map = loadEngagementMap(), oathStats = loadOathStats();
+      let totalViews = 0, totalLikes = 0;
+      tbody.innerHTML = listings.map(item => {
+        const s = map[String(item.id)] || { views: 0, likes: 0 }, v = Number(s.views || 0), l = Number(s.likes || 0), o = Number((oathStats.byListing && oathStats.byListing[String(item.id)]) || 0);
+        totalViews += v; totalLikes += l;
+        return `<tr><td>#${escapeHtml(String(item.serialNumber || "-"))} - ${escapeHtml(item.title || "بدون عنوان")}</td><td>${v}</td><td>${l}</td><td>${o}</td></tr>`;
+      }).join("") || `<tr><td colspan="4" style="text-align:center;color:#6b7280;">لا توجد بيانات معروضات حالياً.</td></tr>`;
+      if (document.getElementById("adminTotalViewsCount")) document.getElementById("adminTotalViewsCount").textContent = String(totalViews);
+      if (document.getElementById("adminTotalLikesCount")) document.getElementById("adminTotalLikesCount").textContent = String(totalLikes);
+      if (document.getElementById("adminTotalOathsCount")) document.getElementById("adminTotalOathsCount").textContent = String(Number(oathStats.totalConfirmed || 0));
+      if (document.getElementById("adminOathOpensCount")) document.getElementById("adminOathOpensCount").textContent = String(Number(oathStats.totalOpens || 0));
+    }
+
+    function mountAfterMoreAdsOnce() {
+      if (afterMoreAdsMounted) return;
+      const wrapper = document.getElementById("afterMoreAdsContainer"), nativeMount = document.getElementById("nativeAdSlotMount"), bannerMount = document.getElementById("banner300x250SlotMount"), socialMount = document.getElementById("socialBarSlotMount");
+      if (!wrapper || !nativeMount || !bannerMount || !socialMount) return;
+      afterMoreAdsMounted = true; wrapper.classList.remove("hidden");
+      const nativeDiv = document.createElement("div"); nativeDiv.id = NATIVE_AD_CONTAINER_ID;
+      const nativeScript = document.createElement("script"); nativeScript.async = true; nativeScript.setAttribute("fetchpriority", "high"); nativeScript.setAttribute("data-cfasync", "false"); nativeScript.src = NATIVE_AD_SCRIPT_SRC;
+      nativeMount.append(nativeScript, nativeDiv);
+      const bannerCfg = document.createElement("script"); bannerCfg.textContent = `atOptions = { 'key' : '${BANNER_300X250_KEY}', 'format' : 'iframe', 'height' : 250, 'width' : 300, 'params' : {} };`;
+      const bannerScript = document.createElement("script"); bannerScript.setAttribute("data-cfasync", "false"); bannerScript.src = BANNER_300X250_SCRIPT_SRC;
+      bannerMount.append(bannerCfg, bannerScript);
+      const socialScript = document.createElement("script"); socialScript.setAttribute("data-cfasync", "false"); socialScript.src = SOCIAL_BAR_SCRIPT_SRC;
+      socialMount.appendChild(socialScript);
+    }
+
+    function updateAfterMoreAdsVisibility(totalFilteredCount, currentlyShownCount) {
+      const wrapper = document.getElementById("afterMoreAdsContainer"); if (!wrapper) return;
+      if (totalFilteredCount > currentlyShownCount && !hasClickedMoreAdsUnlocked) return wrapper.classList.add("hidden");
+      if (hasClickedMoreAdsUnlocked) { mountAfterMoreAdsOnce(); wrapper.classList.remove("hidden"); } else wrapper.classList.add("hidden");
+    }
+
+    function loadListings() {
+      try {
+        const raw = localStorage.getItem(LISTINGS_STORAGE_KEY);
+        if (!raw) { saveListingsToLocalOnly(DEFAULT_LISTINGS); return DEFAULT_LISTINGS.slice(); }
+        const parsed = JSON.parse(raw);
+        return ensureSerialNumbers(Array.isArray(parsed) ? parsed : DEFAULT_LISTINGS.slice(), true);
+      } catch (_) { return DEFAULT_LISTINGS.slice(); }
+    }
+
+    function updateSeoStructuredData(listings) {
+      const schemaEl = document.getElementById("seoStructuredData"); if (!schemaEl || !Array.isArray(listings)) return;
+      schemaEl.textContent = JSON.stringify({
+        "@context": "https://schema.org", "@type": "WebSite", name: "عدن للعقارات - Aden Aqarat",
+        url: "https://daiemco.github.io/daiemCo/", inLanguage: "ar", description: "منصة عرض العقارات والسيارات في عدن",
+        mainEntity: { "@type": "ItemList", numberOfItems: listings.length, itemListElement: listings.slice(0, 20).map((item, idx) => ({ "@type": "ListItem", position: idx + 1, name: item.title || "معروض عقاري / مركبة", url: buildListingShareLink(item.id) })) }
+      });
+    }
+
+    function encodeUtf8Base64(str) {
+      const bytes = new TextEncoder().encode(str); let bin = "";
+      for (let i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+      return btoa(bin);
+    }
+
+    async function fetchListingsJsonSha(token) {
+      const headers = { Accept: "application/vnd.github+json" }; if (token) headers.Authorization = `Bearer ${token}`;
+      const resp = await fetch(`https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_LISTINGS_FILE}?ref=${encodeURIComponent(GH_BRANCH)}`, { headers });
+      if (resp.status === 404) return null;
+      if (!resp.ok) { const errData = await resp.json().catch(() => ({})); throw new Error(errData.message || `فشل قراءة ملف ${GH_LISTINGS_FILE} (${resp.status})`); }
+      const data = await resp.json(); return (data && data.sha) || null;
+    }
+
+    async function pushListingsToGitHubJson(list, commitMessage = "Update listings.json") {
+      const token = getSavedOrTypedToken();
+      if (!token) { setJsonSyncStatus("تم الحفظ محلياً في المتصفح (أدخل التوكن في لوحة الأدمن لتحديث listings.json على GitHub).", true); return { synced: false, reason: "no_token" }; }
+      setJsonSyncStatus("جاري تحديث ملف listings.json على GitHub...");
+      try {
+        const sha = await fetchListingsJsonSha(token);
+        const payload = { message: commitMessage, content: encodeUtf8Base64(JSON.stringify(list, null, 2)), branch: GH_BRANCH };
+        if (sha) payload.sha = sha;
+        const res = await putFileWithRetry(`https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_LISTINGS_FILE}`, token, payload);
+        if (!res.ok) throw new Error((res.data && res.data.message) || res.rawText || `خطأ (${res.status}) أثناء تحديث listings.json`);
+        setJsonSyncStatus(`تم حفظ ومزامنة ${list.length} معروض مع ملف listings.json بنجاح.`); return { synced: true };
+      } catch (err) {
+        setJsonSyncStatus(`تم الحفظ محلياً، وتعذر تحديث listings.json: ${err.message || err}`, true); return { synced: false, reason: err.message || "error" };
+      }
+    }
+
+    async function syncListingsFromGitHubJson(showFeedback = false) {
+      if (showFeedback) setJsonSyncStatus("جاري جلب المعروضات من ملف listings.json...");
+      try {
+        const resp = await fetch(`./${GH_LISTINGS_FILE}?t=${Date.now()}`, { cache: "no-store" });
+        if (!resp.ok) { if (showFeedback) setJsonSyncStatus("تعذر العثور على listings.json حالياً، يتم عرض البيانات المحفوظة.", true); return; }
+        const remoteData = await resp.json();
+        if (!Array.isArray(remoteData)) { if (showFeedback) setJsonSyncStatus("ملف listings.json لا يحتوي على قائمة صالحة.", true); return; }
+        const localList = loadListings(), myKey = getOrCreateOwnerKey(), remoteIds = new Set(remoteData.map(x => String(x.id)));
+        const pendingLocalOnly = localList.filter(x => x && x.id && !remoteIds.has(String(x.id)) && String(x.ownerKey || "") === String(myKey) && !String(x.id).startsWith("sample-"));
+        let merged = ensureSerialNumbers(pendingLocalOnly.concat(remoteData), false);
+        const pruneRes = pruneOldListingsWhenOverLimit(merged);
+        if (pruneRes.prunedItems.length > 0) { merged = pruneRes.list; cleanupPrunedImagesFromGitHub(pruneRes.prunedItems); }
+        saveListingsToLocalOnly(merged); currentVisibleLimit = LISTINGS_PAGE_SIZE; renderListings();
+        if (isAdminLoggedIn) renderAdminStats();
+        setJsonSyncStatus(`متزامن مع listings.json (${merged.length} معروض).`);
+      } catch (_) { if (showFeedback) setJsonSyncStatus("يتم عرض المعروضات المحفوظة محلياً.", true); }
+    }
+
+    async function saveListings(list, commitMessage = "Update listings.json") {
+      let normalized = ensureSerialNumbers(Array.isArray(list) ? list : [], false);
+      const pruneRes = pruneOldListingsWhenOverLimit(normalized);
+      if (pruneRes.prunedItems.length > 0) { normalized = pruneRes.list; cleanupPrunedImagesFromGitHub(pruneRes.prunedItems); }
+      saveListingsToLocalOnly(normalized);
+      return { ...(await pushListingsToGitHubJson(normalized, commitMessage)), prunedCount: pruneRes.prunedItems.length };
+    }
+
+    function openOathModal(listingId) {
+      const found = loadListings().find(x => String(x.id) === String(listingId));
+      const calc = buildOathAndDallahMessage(found && found.price ? found.price : "");
+      if (document.getElementById("oathStatementText")) document.getElementById("oathStatementText").textContent = calc.statement;
+      if (document.getElementById("oathDallahSummary")) document.getElementById("oathDallahSummary").textContent = `المبلغ المعروض: ${found && found.price ? found.price : "غير محدد"} — ${calc.detail}`;
+      if (document.getElementById("oathTargetListingId")) document.getElementById("oathTargetListingId").value = listingId;
+      if (document.getElementById("oathConfirmationInput")) document.getElementById("oathConfirmationInput").value = "";
+      setStatusMsg("oathMsg", "");
+      const m = document.getElementById("oathModal"); if (m) m.style.display = "flex";
+      recordOathOpen();
+    }
+
+    function closeOathModal() { const m = document.getElementById("oathModal"); if (m) m.style.display = "none"; }
+
+    function verifyOathAndRevealPhone() {
+      const targetId = String((document.getElementById("oathTargetListingId") || {}).value || "");
+      const typedOath = (document.getElementById("oathConfirmationInput") || {}).value || "";
+      if (!isValidOathInput(typedOath)) return setStatusMsg("oathMsg", "يرجى كتابة (أقسم بالله) بشكل صحيح في المربع لإظهار رقم المعلن.", "#c62828");
+      const found = loadListings().find(x => String(x.id) === targetId);
+      if (!found || !found.phone) return setStatusMsg("oathMsg", "تعذر العثور على رقم المعلن لهذا العرض.", "#c62828");
+      recordOathConfirmed(targetId); revealedPhonesSession[targetId] = String(found.phone);
+      closeOathModal(); renderListings();
+    }
+
+    async function toggleSaleStatusQuick(id) {
+      const list = loadListings(), idx = list.findIndex(x => String(x.id) === String(id));
+      if (idx === -1) return;
+      if (!isListingOwner(list[idx]) && !isAdminLoggedIn) return alert("تغيير حالة العرض متاح لمنشئ المعروض أو للأدمن.");
+      list[idx].saleStatus = isItemAvailable(list[idx]) ? "غير متوفر" : "متوفر";
+      await saveListings(list, `Update availability for listing #${list[idx].serialNumber || id}`); renderListings();
     }
 
     function renderListings() {
-      const q = searchInput.value.trim().toLowerCase();
-      const cat = categoryFilter.value;
-
-      const filtered = state.listings.filter((item) => {
-        const matchCat = cat === "all" || item.category === cat;
-        const text = `${item.title || ""} ${item.description || ""}`.toLowerCase();
-        const matchQ = !q || text.includes(q);
-        return matchCat && matchQ;
+      const all = loadListings(); updateSeoStructuredData(all);
+      const q = normalizeArabicDigits(String((document.getElementById("searchInput") || {}).value || "").trim().toLowerCase());
+      const t = String((document.getElementById("typeFilter") || {}).value || "").trim();
+      const container = document.getElementById("listingsContainer"), userLikes = loadUserLikes();
+      const filtered = all.filter(item => {
+        const matchType = !t || item.type === t;
+        const serialStr = String(item.serialNumber || ""), statusText = isItemAvailable(item) ? "متوفر" : "غير متوفر", dateStr = formatListingDateTime(item);
+        const hay = `${serialStr} #${serialStr} ${item.title || ""} ${item.area || ""} ${item.desc || ""} ${item.type || ""} ${statusText} ${dateStr}`.toLowerCase();
+        return matchType && (!q || hay.includes(q));
       });
-
-      if (!filtered.length) {
-        listingsGrid.innerHTML = `<p class="meta">لا توجد معروضات مطابقة حالياً.</p>`;
-        return;
-      }
-
-      listingsGrid.innerHTML = filtered
-        .map((item, idx) => {
-          const safeTitle = String(item.title || "");
-          const safeCategory = String(item.category || "");
-          const safePrice = String(item.price || "");
-          const safeDesc = String(item.description || "");
-          const safePhone = String(item.phone || "");
-          const safeImg = item.image ? String(item.image) : "";
-
-          return `
-            <article class="card">
-              ${safeImg ? `<img src="${safeImg}" alt="${safeTitle}" loading="lazy" />` : ""}
-              <div class="card-body">
-                <span class="meta">${safeCategory}</span>
-                <h3 class="card-title">${safeTitle}</h3>
-                <div class="price">${safePrice}</div>
-                <p style="margin:0; font-size:0.92rem;">${safeDesc}</p>
-                <button type="button" class="btn-secondary" onclick="showContact(${idx})">إظهار رقم التواصل</button>
-                <div id="contact-${idx}" class="meta" style="display:none;">الرقم: ${safePhone}</div>
-              </div>
-            </article>
-          `;
-        })
-        .join("");
+      const paginatedItems = filtered.slice(0, currentVisibleLimit);
+      recordViewsForListings(paginatedItems);
+      if (document.getElementById("totalListingsCounter")) document.getElementById("totalListingsCounter").textContent = `عدد المعروضات: ${all.length}`;
+      if (document.getElementById("visibleListingsCounter")) document.getElementById("visibleListingsCounter").textContent = `المعروض الظاهر: ${paginatedItems.length}`;
+      if (isAdminLoggedIn) renderAdminStats();
+      if (!container) return;
+      if (!filtered.length) { container.innerHTML = `<p style="color:#4b5563;">لا توجد معروضات مطابقة للبحث الحالي.</p>`; renderPaginationBar(0, 0); updateAfterMoreAdsVisibility(0, 0); return; }
+      const fallbackImg = resolveImageSrc("");
+      container.innerHTML = paginatedItems.map(item => {
+        const imgs = Array.isArray(item.images) && item.images.length ? item.images : [""];
+        const available = isItemAvailable(item), serialNum = item.serialNumber || "-", itemDateTime = formatListingDateTime(item);
+        const canEdit = isListingOwner(item) || isAdminLoggedIn, canDelete = isAdminLoggedIn || isListingOwner(item);
+        const isPhoneRevealed = Boolean(revealedPhonesSession[String(item.id)]), isLiked = Boolean(userLikes[String(item.id)]), isExpanded = Boolean(expandedDetailsMap[String(item.id)]);
+        const fullDesc = String(item.desc || ""), previewDesc = fullDesc.length > 55 && !isExpanded ? fullDesc.slice(0, 55) + "..." : fullDesc;
+        const extraPhotosHtml = isExpanded && imgs.length > 1 ? `<div class="row-flex" style="margin:6px 0;">${imgs.slice(1).map(src => { const s = sanitizeSafeUrl(src); return s ? `<img src="${escapeHtml(s)}" alt="صورة إضافية" style="width:70px;height:55px;object-fit:cover;border-radius:6px;border:1px solid #d1d5db;" onerror="this.style.display='none';" />` : ""; }).join("")}</div>` : "";
+        return `<article class="listing-card"><img class="listing-img" src="${escapeHtml(resolveImageSrc(imgs[0]))}" alt="${escapeHtml(item.title)}" onerror="this.onerror=null;this.src='${fallbackImg}';" /><div class="listing-body"><div><div class="listing-top-bar"><div class="row-flex" style="gap:6px;"><span class="serial-badge">رقم المعروض: #${escapeHtml(String(serialNum))}</span><span class="status-badge ${available ? "status-available" : "status-sold"}">${available ? "✅" : "⛔"} ${available ? "متوفر" : "غير متوفر"}</span><span class="listing-date-tag">🕒 ${escapeHtml(itemDateTime)}</span></div></div><div class="listing-title-bar"><h3 style="font-size:1.02rem;color:#111827;">${escapeHtml(item.title)}</h3>${canEdit ? `<button type="button" class="owner-status-icon-btn ${available ? "is-available" : "is-unavailable"}" onclick="toggleSaleStatusQuick('${escapeHtml(item.id)}')"><span>${available ? "🔒" : "🔓"}</span><span>${available ? "جعله غير متوفر" : "جعله متوفر"}</span></button>` : ""}</div><div class="listing-meta">${escapeHtml(item.area)} — النوع: <strong>${escapeHtml(item.type)}</strong></div><div class="listing-price">المبلغ: ${escapeHtml(item.price)}</div><p style="font-size:0.88rem;color:#374151;margin-bottom:4px;">${escapeHtml(previewDesc)}</p>${isExpanded ? `<div style="font-size:0.83rem;color:#374151;background:#f9fafb;padding:8px;border-radius:8px;border:1px solid #e5e7eb;margin-bottom:6px;"><div><strong>الرقم التسلسلي:</strong> #${escapeHtml(String(serialNum))}</div><div><strong>الوقت والتاريخ:</strong> ${escapeHtml(itemDateTime)}</div><div><strong>نوع العرض:</strong> ${escapeHtml(item.title)}</div><div><strong>المنطقة:</strong> ${escapeHtml(item.area)}</div><div><strong>التصنيف:</strong> ${escapeHtml(item.type)}</div><div><strong>التفاصيل الكاملة:</strong> ${escapeHtml(fullDesc || "لا توجد تفاصيل إضافية.")}</div>${extraPhotosHtml}</div>` : ""}<button type="button" class="more-link-btn" onclick="toggleMoreDetails('${escapeHtml(item.id)}')">${isExpanded ? "إخفاء التفاصيل ▲" : "المزيد..."}</button>${isPhoneRevealed ? `<div class="phone-reveal-box">رقم المعلن: ${escapeHtml(revealedPhonesSession[String(item.id)])}</div>` : `<button type="button" class="btn-success" style="width:100%;margin:8px 0;" onclick="openOathModal('${escapeHtml(item.id)}')">اضغط لمعرفة الرقم</button>`}</div><div><div class="row-flex" style="margin-bottom:6px;"><button type="button" class="like-btn ${isLiked ? "liked" : ""}" onclick="toggleLikeListing('${escapeHtml(item.id)}')"><span>${isLiked ? "❤️" : "🤍"}</span><span>أعجبني</span></button><button type="button" class="action-mini-btn" onclick="copyListingLink('${escapeHtml(item.id)}')">🔗 نسخ الرابط</button></div><div class="copy-toast">${escapeHtml(copyFeedbackMap[String(item.id)] || "")}</div><div class="row-flex">${canEdit ? `<button type="button" class="btn-soft" onclick="openModal('${escapeHtml(item.id)}')">تعديل</button>` : ""}${canDelete ? `<button type="button" class="btn-danger" onclick="deleteListing('${escapeHtml(item.id)}')">حذف</button>` : ""}</div></div></div></article>`;
+      }).join("");
+      renderPaginationBar(filtered.length, paginatedItems.length);
+      updateAfterMoreAdsVisibility(filtered.length, paginatedItems.length);
     }
 
-    window.showContact = function (idx) {
-      const el = document.getElementById(`contact-${idx}`);
-      if (el) {
-        el.style.display = el.style.display === "none" ? "block" : "none";
-      }
-    };
+    function resetFilters() { currentVisibleLimit = LISTINGS_PAGE_SIZE; if (document.getElementById("searchInput")) document.getElementById("searchInput").value = ""; if (document.getElementById("typeFilter")) document.getElementById("typeFilter").value = ""; renderListings(); }
 
-    async function uploadCompressedImage(file) {
-      const compressed = await compressImageFile(file, 1280, 0.78);
-      const fileName = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}.${compressed.extension}`;
-      const repoPath = `${IMAGES_FOLDER}/${fileName}`;
-
-      await ghRequest(repoPath, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: `Upload compressed image ${fileName}`,
-          content: compressed.base64,
-          branch: state.branch
-        })
-      });
-
-      return `${repoPath}`;
+    function resetAdminListingForm() {
+      if (document.getElementById("adminFormTitle")) document.getElementById("adminFormTitle").textContent = "إضافة عرض جديد من لوحة الأدمن (ويُحفظ في listings.json)";
+      setStatusMsg("adminFormMsg", ""); setStatusMsg("adminUploadMsg", ""); setStatusMsg("adminConvertPreview", "");
+      ["adminEditListingId", "adminItemTitle", "adminItemArea", "adminItemPrice", "adminItemPhone", "adminItemImages", "adminItemDesc", "adminItemFileUpload"].forEach(id => { const el = document.getElementById(id); if (el) el.value = ""; });
+      if (document.getElementById("adminItemType")) document.getElementById("adminItemType").value = "بيع";
+      if (document.getElementById("adminItemSaleStatus")) document.getElementById("adminItemSaleStatus").value = "متوفر";
     }
 
-    async function syncListingsJson(newItem) {
-      let currentSha = null;
-      let currentItems = [];
-
-      try {
-        const existing = await ghRequest(`${LISTINGS_PATH}?ref=${state.branch}`);
-        currentSha = existing.sha;
-        currentItems = JSON.parse(base64ToUtf8(existing.content || ""));
-        if (!Array.isArray(currentItems)) currentItems = [];
-      } catch (e) {
-        currentItems = [...state.listings];
-      }
-
-      currentItems.unshift(newItem);
-
-      if (currentItems.length > MAX_LISTINGS) {
-        currentItems = currentItems.slice(0, MAX_LISTINGS);
-      }
-
-      const encodedContent = utf8ToBase64(JSON.stringify(currentItems, null, 2));
-
-      await ghRequest(LISTINGS_PATH, {
-        method: "PUT",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          message: `Add listing: ${newItem.title}`,
-          content: encodedContent,
-          sha: currentSha || undefined,
-          branch: state.branch
-        })
-      });
-
-      state.listings = currentItems;
-      renderListings();
+    function fillListingFormFields(prefix, found) {
+      const setV = (id, v) => { const el = document.getElementById(id); if (el) el.value = v; };
+      setV(`${prefix}EditListingId`, found ? found.id : "");
+      setV(`${prefix}ItemTitle`, found ? found.title || "" : "");
+      setV(`${prefix}ItemArea`, found ? found.area || "" : "");
+      setV(`${prefix}ItemType`, found ? found.type || "بيع" : "بيع");
+      setV(`${prefix}ItemSaleStatus`, found ? (isItemAvailable(found) ? "متوفر" : "غير متوفر") : "متوفر");
+      setV(`${prefix}ItemPrice`, found ? found.price || "" : "");
+      setV(`${prefix}ItemPhone`, found ? found.phone || "" : "");
+      setV(`${prefix}ItemImages`, found && Array.isArray(found.images) ? found.images.join("\n") : "");
+      setV(`${prefix}ItemDesc`, found ? found.desc || "" : "");
+      const fu = document.getElementById(prefix === "admin" ? "adminItemFileUpload" : "itemFileUpload"); if (fu) fu.value = "";
     }
 
-    document.getElementById("saveConfigBtn").addEventListener("click", () => {
-      state.owner = document.getElementById("ghOwner").value.trim() || "daiemCo";
-      state.repo = document.getElementById("ghRepo").value.trim() || "daiemCo";
-      state.branch = document.getElementById("ghBranch").value.trim() || "main";
-      state.token = document.getElementById("ghToken").value.trim();
-
-      localStorage.setItem("daiemco_gh_owner", state.owner);
-      localStorage.setItem("daiemco_gh_repo", state.repo);
-      localStorage.setItem("daiemco_gh_branch", state.branch);
-      localStorage.setItem("daiemco_gh_token", state.token);
-
-      setStatus("تم حفظ إعدادات GitHub محلياً.");
-    });
-
-    document.getElementById("addListingForm").addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      if (!state.token) {
-        setStatus("يرجى إدخال وحفظ GitHub Token أولاً.", true);
-        return;
-      }
-
-      const publishBtn = document.getElementById("publishBtn");
-      publishBtn.disabled = true;
-
-      try {
-        const title = document.getElementById("titleInput").value.trim();
-        const category = document.getElementById("categoryInput").value;
-        const price = document.getElementById("priceInput").value.trim();
-        const phone = document.getElementById("phoneInput").value.trim();
-        const description = document.getElementById("descInput").value.trim();
-        const fileInput = document.getElementById("imageInput");
-
-        let imagePath = "";
-        if (fileInput.files && fileInput.files[0]) {
-          setStatus("جاري ضغط الصورة ورفعها إلى المستودع...");
-          imagePath = await uploadCompressedImage(fileInput.files[0]);
+    function openModal(editId = "") {
+      const found = editId ? loadListings().find(x => String(x.id) === String(editId)) : null;
+      if (editId && !found) return;
+      if (editId && !isListingOwner(found) && !isAdminLoggedIn) return alert("عذراً، تعديل هذا المعروض متاح فقط لمن قام بإنشائه أو للأدمن.");
+      if (editId && isAdminLoggedIn) {
+        const panel = document.getElementById("adminPanel");
+        if (panel && !panel.classList.contains("hidden")) {
+          if (document.getElementById("adminFormTitle")) document.getElementById("adminFormTitle").textContent = "تعديل المعروض من لوحة الأدمن";
+          fillListingFormFields("admin", found);
+          document.getElementById("adminListingFormBox").scrollIntoView({ behavior: "smooth", block: "start" }); return;
         }
-
-        setStatus("جاري تحديث listings.json...");
-        await syncListingsJson({
-          id: Date.now(),
-          title,
-          category,
-          price,
-          phone,
-          description,
-          image: imagePath,
-          createdAt: new Date().toISOString()
-        });
-
-        e.target.reset();
-        setStatus("تم نشر المعروض ورفع الصورة المضغوطة بنجاح.");
-      } catch (err) {
-        setStatus(`تعذر النشر: ${err.message}`, true);
-      } finally {
-        publishBtn.disabled = false;
       }
+      setStatusMsg("formMsg", ""); setStatusMsg("uploadMsg", "");
+      if (document.getElementById("modalTitle")) document.getElementById("modalTitle").textContent = editId && found ? "تعديل المعروض" : "إضافة معروض جديد";
+      fillListingFormFields("", editId && found ? found : null);
+      const m = document.getElementById("listingModal"); if (m) m.style.display = "flex";
+    }
+
+    function closeModal() { const m = document.getElementById("listingModal"); if (m) m.style.display = "none"; }
+
+    function findDuplicateListing(list, candidate, ignoreId = "") {
+      if (!Array.isArray(list)) return null;
+      const candTitle = normalizeForDuplicateCheck(candidate.title), candArea = normalizeForDuplicateCheck(candidate.area), candType = normalizeForDuplicateCheck(candidate.type);
+      const candPrice = normalizeArabicDigits(candidate.price || "").replace(/[^\d]/g, ""), candPhone = normalizeArabicDigits(candidate.phone || "").replace(/\D/g, "");
+      const candDesc = normalizeForDuplicateCheck(candidate.desc);
+      const candImgs = (Array.isArray(candidate.images) ? candidate.images : []).map(u => String(u || "").trim().split("?")[0].toLowerCase()).filter(Boolean).sort().join("|");
+      for (const ex of list) {
+        if (!ex || (ignoreId && String(ex.id) === String(ignoreId))) continue;
+        const exTitle = normalizeForDuplicateCheck(ex.title), exArea = normalizeForDuplicateCheck(ex.area), exType = normalizeForDuplicateCheck(ex.type);
+        const exPrice = normalizeArabicDigits(ex.price || "").replace(/[^\d]/g, ""), exPhone = normalizeArabicDigits(ex.phone || "").replace(/\D/g, "");
+        const exDesc = normalizeForDuplicateCheck(ex.desc);
+        const exImgs = (Array.isArray(ex.images) ? ex.images : []).map(u => String(u || "").trim().split("?")[0].toLowerCase()).filter(Boolean).sort().join("|");
+        if ((candTitle && exTitle === candTitle && exArea === candArea && exType === candType && ((candPrice && exPrice === candPrice) || (!candPrice && !exPrice)) && ((candPhone && exPhone === candPhone) || (!candPhone && !exPhone))) ||
+            (candDesc && candDesc.length >= 12 && exDesc === candDesc && ((candPhone && exPhone === candPhone) || exTitle === candTitle)) ||
+            (candImgs && exImgs === candImgs && candPhone && exPhone === candPhone)) return ex;
+      }
+      return null;
+    }
+
+    async function handleSaveListing(event, source = "modal") {
+      event.preventDefault();
+      const isAdmin = source === "admin", msgId = isAdmin ? "adminFormMsg" : "formMsg", p = isAdmin ? "admin" : "";
+      const getVal = id => (document.getElementById(id) || {}).value ? document.getElementById(id).value.trim() : "";
+      const editId = getVal(p ? "adminEditListingId" : "editListingId");
+      let title = getVal(p ? "adminItemTitle" : "itemTitle"), area = getVal(p ? "adminItemArea" : "itemArea");
+      const type = getVal(p ? "adminItemType" : "itemType") || "بيع";
+      const saleStatus = getVal(p ? "adminItemSaleStatus" : "itemSaleStatus") === "غير متوفر" ? "غير متوفر" : "متوفر";
+      let price = getVal(p ? "adminItemPrice" : "itemPrice"), phone = getVal(p ? "adminItemPhone" : "itemPhone"), desc = getVal(p ? "adminItemDesc" : "itemDesc");
+      const descEl = document.getElementById(p ? "adminItemDesc" : "itemDesc");
+      if (desc && hasAnyDigit(desc)) {
+        const ex = extractFromDescriptionText(desc, isAdmin);
+        if (!phone && ex.phone) phone = ex.phone; if (!price && ex.price) price = ex.price;
+        if (!title && ex.title) title = stripAllDigits(ex.title); if (!area && ex.area) area = stripAllDigits(ex.area);
+        desc = ex.cleanedDesc;
+        const setIfVal = (id, v) => { const el = document.getElementById(id); if (el && v) el.value = v; };
+        if (descEl) descEl.value = desc;
+        setIfVal(p ? "adminItemPhone" : "itemPhone", phone); setIfVal(p ? "adminItemPrice" : "itemPrice", price);
+        setIfVal(p ? "adminItemTitle" : "itemTitle", title); setIfVal(p ? "adminItemArea" : "itemArea", area);
+      }
+      const images = getVal(p ? "adminItemImages" : "itemImages").split(/\n+/).map(s => sanitizeSafeUrl(s.trim())).filter(Boolean);
+      if (!title || !area || !price || !phone) return setStatusMsg(msgId, "يرجى تعبئة نوع العرض والمنطقة والمبلغ ورقم المعلن (شرط أساسي).", "#c62828");
+      if (hasAnyDigit(title)) return setStatusMsg(msgId, "يُمنع كتابة أي أرقام داخل خانة (نوع العرض).", "#c62828");
+      if (hasAnyDigit(area)) return setStatusMsg(msgId, "يُمنع كتابة أي أرقام داخل خانة (المنطقة / الحي).", "#c62828");
+      if (hasAnyDigit(desc)) return setStatusMsg(msgId, "يُمنع كتابة أي أرقام داخل خانة (تفاصيل إضافية).", "#c62828");
+      const list = ensureSerialNumbers(loadListings(), false);
+      const dup = findDuplicateListing(list, { title, area, type, price, phone, images, desc }, editId);
+      if (dup) {
+        const dupMsg = `تنبيه: هذا المعروض مكرر وموجود مسبقاً برقم تسلسلي (#${dup.serialNumber || "-"}) بعنوان (${dup.title || "معروض سابق"}). تم منع إرساله لتجنب التكرار.`;
+        setStatusMsg(msgId, dupMsg, "#b91c1c"); alert(dupMsg); return;
+      }
+      const nowFormatted = formatNowDateTimeArabic(); let commitMsg = "Add listing to listings.json";
+      if (editId) {
+        const idx = list.findIndex(x => String(x.id) === String(editId));
+        if (idx !== -1) {
+          if (!isListingOwner(list[idx]) && !isAdminLoggedIn) return setStatusMsg(msgId, "لا تملك صلاحية تعديل هذا المعروض.", "#c62828");
+          const preservedSerial = list[idx].serialNumber || getNextSerialNumber(list);
+          list[idx] = { ...list[idx], serialNumber: preservedSerial, createdAt: list[idx].createdAt || nowFormatted, title, area, type, saleStatus, price, phone, images, desc };
+          commitMsg = `Update listing #${preservedSerial} in listings.json`;
+        }
+      } else {
+        const nextSerial = getNextSerialNumber(list);
+        list.unshift({ id: `item-${Date.now()}`, serialNumber: nextSerial, ownerKey: getOrCreateOwnerKey(), createdAt: nowFormatted, title, area, type, saleStatus, price, phone, images, desc });
+        commitMsg = `Add listing #${nextSerial} to listings.json`;
+      }
+      const syncResult = await saveListings(list, commitMsg); renderListings();
+      const pruneNote = syncResult.prunedCount > 0 ? ` (تم حذف أقدم ${syncResult.prunedCount} معروض لتجاوز الحد 1000)` : "";
+      setStatusMsg(msgId, (syncResult.synced ? "تم حفظ المعروض وتحديث ملف listings.json على GitHub بنجاح." : "تم حفظ المعروض محلياً (أدخل التوكن في لوحة الأدمن لتحديث listings.json تلقائياً).") + pruneNote, "#1b5e20");
+      if (isAdmin) { if (!editId) resetAdminListingForm(); } else setTimeout(() => closeModal(), 500);
+    }
+
+    async function deleteListing(id) {
+      const list = loadListings(), target = list.find(x => String(x.id) === String(id));
+      if (!target) return;
+      if (!isAdminLoggedIn && !isListingOwner(target)) return alert("الحذف متاح لمنشئ المعروض أو للأدمن من لوحة الإدارة.");
+      await saveListings(list.filter(x => String(x.id) !== String(id)), `Delete listing #${target.serialNumber || id} from listings.json`); renderListings();
+    }
+
+    async function clearAllListingsByAdmin() {
+      if (!isAdminLoggedIn) return alert("افتح لوحة الأدمن بالشفرة أولاً لتفعيل صلاحية الحذف.");
+      await saveListings([], "Clear all listings from listings.json"); currentVisibleLimit = LISTINGS_PAGE_SIZE; renderListings();
+    }
+
+    window.addEventListener("DOMContentLoaded", () => {
+      getOrCreateOwnerKey(); applyScreenCaptureDeterrence(); applyTickerText(loadTickerText());
+      renderTopHeaderAd300x250(); syncAdminTickerUI(); syncAdminTopAdUI(); syncAdminTokenUI(false);
+      renderViewerRepliesSection(); setUploadButtonsState(false); updateClockAndDates();
+      setInterval(updateClockAndDates, 1000); renderAdminStats(); renderListings(); syncListingsFromGitHubJson(false);
+      [["itemDesc", "modal"], ["adminItemDesc", "admin"]].forEach(([id, src]) => {
+        const el = document.getElementById(id);
+        if (el) { el.addEventListener("paste", () => setTimeout(() => runAutoExtractFromDesc(src), 10)); el.addEventListener("input", () => { if (hasAnyDigit(el.value)) runAutoExtractFromDesc(src); }); }
+      });
     });
-
-    document.getElementById("toggleAdminBtn").addEventListener("click", () => {
-      browseSection.style.display = "none";
-      adminSection.classList.add("active");
-    });
-
-    document.getElementById("toggleBrowseBtn").addEventListener("click", () => {
-      adminSection.classList.remove("active");
-      browseSection.style.display = "block";
-    });
-
-    searchInput.addEventListener("input", renderListings);
-    categoryFilter.addEventListener("change", renderListings);
-
-    fetchListings();
   </script>
 </body>
 </html>
