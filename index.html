@@ -10,7 +10,7 @@
   <meta name="keywords" content="عقارات عدن, سيارات عدن, شقق للبيع عدن, شقق للإيجار عدن, أراضي عدن, كريتر, المعلا, المنصورة, خورمكسر, الشيخ عثمان, عدن عقار" />
   <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
   <meta name="googlebot" content="index, follow" />
-  <link rel="canonical" href="https://daiemco.github.io/aden-aqar/" />
+  <link rel="canonical" href="https://daiemco.github.io/daiemCo/" />
   <!-- ضع رمز التحقق الخاص بـ Google Search Console داخل content عند التجهيز -->
   <meta name="google-site-verification" content="PASTE_GOOGLE_SEARCH_CONSOLE_VERIFICATION_CODE_HERE" />
 
@@ -20,7 +20,7 @@
       "@context": "https://schema.org",
       "@type": "WebSite",
       "name": "عدن للعقارات - Aden Aqarat",
-      "url": "https://daiemco.github.io/aden-aqar/",
+      "url": "https://daiemco.github.io/daiemCo/",
       "inLanguage": "ar",
       "description": "منصة عرض العقارات والسيارات في عدن"
     }
@@ -125,7 +125,7 @@
 
   <header class="top-banner">
     <h1>عدن للعقارات والسيارات</h1>
-    <p>منصة عرض العقارات والسيارات في عدن - https://daiemco.github.io/aden-aqar/</p>
+    <p>منصة عرض العقارات والسيارات في عدن - https://daiemco.github.io/daiemCo/</p>
   </header>
 
   <div class="above-ticker-notice">استخدمVPN لفتح الموقع ليلا</div>
@@ -192,7 +192,7 @@
         <textarea id="adminTopAdCodeInput" rows="3" placeholder="الصق كود الإعلان أو رابط صورة/إعلان بحجم 300x250 هنا..."></textarea>
 
         <div class="upload-box" style="background:#fffbeb;border-color:#eab308;margin-bottom:10px;">
-          <label for="adminTopAdFileUpload">تحميل صورة الإعلان (300×250) مباشرة من الهاتف إلى مستودع aden-aqar:</label>
+          <label for="adminTopAdFileUpload">تحميل صورة الإعلان (300×250) مباشرة من الهاتف إلى مستودع daiemCo:</label>
           <input type="file" id="adminTopAdFileUpload" accept="image/*" />
           <div class="row-flex">
             <button type="button" class="btn-primary" id="adminTopAdUploadBtn" onclick="uploadTopAdImageFromPhone()">تحميل صورة الإعلان من الهاتف</button>
@@ -209,7 +209,7 @@
       </div>
 
       <div class="admin-token-box" id="adminTokenSectionBox">
-        <div style="font-weight:bold;color:#1e3a8a;margin-bottom:6px;">صفحة / قسم إدخال رمز GitHub Token (للمستودع daiemco/aden-aqar)</div>
+        <div style="font-weight:bold;color:#1e3a8a;margin-bottom:6px;">صفحة / قسم إدخال رمز GitHub Token (للمستودع daiemCo/daiemCo)</div>
         <label for="adminGhTokenInput">رمز GitHub Token (لرفع الصور وتحديث listings.json)</label>
         <input type="password" id="adminGhTokenInput" placeholder="ألصق رمز GitHub Token هنا (github_pat_... أو ghp_...)" autocomplete="off" />
         <div class="row-flex" style="margin-bottom: 8px;">
@@ -219,7 +219,7 @@
         </div>
         <div id="adminGhTokenStatus" style="font-size: 0.88rem; font-weight: bold;"></div>
         <p style="font-size:0.8rem;color:#4b5563;margin-top:6px;">
-          ملاحظة عند ظهور Bad credentials (401): تأكد أن التوكن صحيح وغير منتهي وأن صلاحية Contents: Read and write مفعّلة على المستودع aden-aqar.
+          ملاحظة عند ظهور Bad credentials (401): تأكد أن التوكن صحيح وغير منتهي وأن صلاحية Contents: Read and write مفعّلة على المستودع daiemCo.
         </p>
       </div>
 
@@ -261,7 +261,7 @@
           <textarea id="adminItemImages" rows="3" placeholder="https://.../photo1.jpg أو images/123.jpg"></textarea>
 
           <div class="upload-box">
-            <label for="adminItemFileUpload">تحميل عدة صور من الجهاز إلى مستودع aden-aqar (يتم ضغطها تلقائياً):</label>
+            <label for="adminItemFileUpload">تحميل عدة صور من الجهاز إلى مستودع daiemCo (يتم ضغطها تلقائياً):</label>
             <input type="file" id="adminItemFileUpload" accept="image/*" multiple />
             <div class="row-flex">
               <button type="button" class="btn-primary" id="adminStartUploadBtn" onclick="uploadSelectedImagesToGitHub('admin')">تحميل الصور المختارة</button>
@@ -312,6 +312,7 @@
       </div>
       <div id="adminTickerStatus" style="font-size: 0.88rem; font-weight: bold; margin-bottom: 12px;"></div>
     </section>
+
     <section class="card">
       <div class="card-title">البحث عن عقار أو سيارة (بالرقم التسلسلي أو بنوع المعروض)</div>
       <div class="row-flex">
@@ -328,7 +329,6 @@
         </div>
       </div>
     </section>
-
     <section class="card">
       <div class="card-title">المعروضات المتاحة</div>
       <div class="listings-grid" id="listingsContainer"></div>
@@ -388,7 +388,7 @@
         <textarea id="itemImages" rows="3" placeholder="https://.../photo1.jpg أو images/123.jpg"></textarea>
 
         <div class="upload-box">
-          <label for="itemFileUpload">تحميل عدة صور من الجهاز إلى مستودع aden-aqar (يتم ضغطها تلقائياً):</label>
+          <label for="itemFileUpload">تحميل عدة صور من الجهاز إلى مستودع daiemCo (يتم ضغطها تلقائياً):</label>
           <input type="file" id="itemFileUpload" accept="image/*" multiple />
           <div class="row-flex">
             <button type="button" class="btn-primary" id="startUploadBtn" onclick="uploadSelectedImagesToGitHub('modal')">تحميل الصور المختارة</button>
@@ -460,8 +460,8 @@
   </div>
   <script>
     const ADMIN_KEY_DIGEST = "2651f2d9cb3fc4284e7f4818e4661090c6f333a27a8202c5048b99984fb2f00f";
-    const GH_ACCOUNT = "daiemco";
-    const GH_PROJECT = "aden-aqar";
+    const GH_ACCOUNT = "daiemCo";
+    const GH_PROJECT = "daiemCo";
     const GH_BRANCH = "main";
     const GH_FOLDER = "images";
     const GH_LISTINGS_FILE = "listings.json";
@@ -871,7 +871,7 @@
           const fileName = `${Date.now()}-${i + 1}-aqar.${fileInfo.ext}`;
           const endpoint = `https://api.github.com/repos/${GH_ACCOUNT}/${GH_PROJECT}/contents/${GH_FOLDER}/${fileName}`;
           const res = await putFileWithRetry(endpoint, token, { message: `Upload compressed ${fileName}`, content: fileInfo.base64, branch: GH_BRANCH });
-          if (!res.ok) throw new Error(`فشل الرفع للصورة ${i + 1} (كود ${res.status}): ${(res.data && res.data.message) || res.rawText || "تحقق من صلاحيات التوكن على المستودع daiemco/aden-aqar"}`);
+          if (!res.ok) throw new Error(`فشل الرفع للصورة ${i + 1} (كود ${res.status}): ${(res.data && res.data.message) || res.rawText || "تحقق من صلاحيات التوكن على المستودع daiemCo/daiemCo"}`);
           uploadedUrls.push((res.data && res.data.content && res.data.content.download_url) || `https://raw.githubusercontent.com/${GH_ACCOUNT}/${GH_PROJECT}/${GH_BRANCH}/${GH_FOLDER}/${fileName}`);
         }
         if (uploadedUrls.length && imgsEl) {
@@ -1059,7 +1059,7 @@
 
     function buildListingShareLink(listingId) {
       try { return `${window.location.href.split("#")[0].split("?")[0]}?listing=${encodeURIComponent(String(listingId || ""))}`; }
-      catch (_) { return `https://daiemco.github.io/aden-aqar/?listing=${encodeURIComponent(String(listingId || ""))}`; }
+      catch (_) { return `https://daiemco.github.io/daiemCo/?listing=${encodeURIComponent(String(listingId || ""))}`; }
     }
 
     function copyTextToClipboard(text) {
@@ -1130,7 +1130,7 @@
       const schemaEl = document.getElementById("seoStructuredData"); if (!schemaEl || !Array.isArray(listings)) return;
       schemaEl.textContent = JSON.stringify({
         "@context": "https://schema.org", "@type": "WebSite", name: "عدن للعقارات - Aden Aqarat",
-        url: "https://daiemco.github.io/aden-aqar/", inLanguage: "ar", description: "منصة عرض العقارات والسيارات في عدن",
+        url: "https://daiemco.github.io/daiemCo/", inLanguage: "ar", description: "منصة عرض العقارات والسيارات في عدن",
         mainEntity: { "@type": "ItemList", numberOfItems: listings.length, itemListElement: listings.slice(0, 20).map((item, idx) => ({ "@type": "ListItem", position: idx + 1, name: item.title || "معروض عقاري / مركبة", url: buildListingShareLink(item.id) })) }
       });
     }
