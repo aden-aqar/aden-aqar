@@ -1,5 +1,22 @@
 [
   {
+    "id": "item-1796996665632",
+    "serialNumber": 441,
+    "ownerKey": "owner-1796835144027-yhm3xz8o",
+    "createdAt": "١١‏/١٢‏/٢٠٢٦ - ٠٤:٤٤ م",
+    "title": "شقة بيع",
+    "area": "عدن",
+    "type": "بيع",
+    "saleStatus": "متوفر",
+    "price": "55,000 دولار",
+    "phone": "778482258",
+    "images": [
+      "https://raw.githubusercontent.com/daiemCo/daiemCo/main/images/1796996559623-1-aqar.jpg",
+      "https://raw.githubusercontent.com/daiemCo/daiemCo/main/images/1796996648558-1-aqar.jpg"
+    ],
+    "desc": "📍 الدور الثالث - واجهة بحرية مفتوحة - على الشارع مباشرة\n- ثلاثة غرف نوم + ديوان + صالة\n- مطبخ + حمامين + بلكونة\n*💰 دولار*\n*📞 *"
+  },
+  {
     "id": "item-1796994642639",
     "serialNumber": 440,
     "ownerKey": "owner-1796835144027-yhm3xz8o",
